@@ -188,9 +188,15 @@ func assertNoSecretsInOutput(t *testing.T, out string) {
 	}
 }
 
+// doctestRoot is set from d.DOCTEST_ROOT in root Setup for fixture helpers.
+var doctestRoot string
+
 func copyFixture(t *testing.T, rel string) string {
 	t.Helper()
-	src := filepath.Join(DOCTEST_ROOT, rel)
+	if doctestRoot == "" {
+		t.Fatal("doctestRoot unset; root Setup must run first")
+	}
+	src := filepath.Join(doctestRoot, rel)
 	data, err := os.ReadFile(src)
 	if err != nil {
 		t.Fatalf("read fixture %s: %v", rel, err)
