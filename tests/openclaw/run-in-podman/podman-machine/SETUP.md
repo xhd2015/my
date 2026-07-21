@@ -20,12 +20,12 @@ my openclaw run-in-podman -> Podman stub (machine start) -> container launch
 ```go
 import "runtime"
 
-func Setup(t *testing.T, req *Request) error {
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
 	if runtime.GOOS != "darwin" {
 		t.Skip("podman machine auto-start is darwin-only")
 	}
 	req.PodmanMachineRunning = false
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.PodmanImageExists = true
 	return nil
 }

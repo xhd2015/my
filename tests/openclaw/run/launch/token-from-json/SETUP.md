@@ -16,8 +16,12 @@ Token resolver <- openclaw.json (gateway.auth.token) -> OPENCLAW_GATEWAY_TOKEN i
 2. Run command.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	return nil
 }
 ```

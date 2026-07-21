@@ -60,7 +60,7 @@ doctest test -v ./tests/openclaw
 
 ```
 subcommand
-├── registry/
+├── openclaw-registry/
 │   ├── add/
 │   │   ├── path-exists/
 │   │   │   ├── new-dir
@@ -130,12 +130,12 @@ subcommand
 
 | Leaf | Path |
 |------|------|
-| add new dir | `registry/add/path-exists/new-dir` |
-| add with note | `registry/add/path-exists/with-note` |
-| add duplicate warns | `registry/add/path-exists/duplicate-warns` |
-| add missing dir | `registry/add/path-missing/missing-dir` |
-| list empty | `registry/list/empty` |
-| list populated | `registry/list/populated` |
+| add new dir | `openclaw-registry/add/path-exists/new-dir` |
+| add with note | `openclaw-registry/add/path-exists/with-note` |
+| add duplicate warns | `openclaw-registry/add/path-exists/duplicate-warns` |
+| add missing dir | `openclaw-registry/add/path-missing/missing-dir` |
+| list empty | `openclaw-registry/list/empty` |
+| list populated | `openclaw-registry/list/populated` |
 | missing data dir | `run-in-podman/prerequisites/missing-data-dir` |
 | missing openclaw.json | `run-in-podman/prerequisites/missing-openclaw-json` |
 | missing token | `run-in-podman/prerequisites/missing-token` |

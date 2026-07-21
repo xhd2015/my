@@ -17,8 +17,12 @@ my openclaw run --data-dir <valid> -> openclaw gateway --bind lan --port 18789 -
 2. Run with default port selection.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	return nil
 }
 ```

@@ -16,8 +16,12 @@ my openclaw run-in-podman --port 19001 -> -p 19001:18789 and dashboard URL on 19
 2. Run command.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.Port = "19001"
 	req.PodmanImageExists = true
 	return nil

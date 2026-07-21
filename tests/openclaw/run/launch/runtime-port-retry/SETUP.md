@@ -19,8 +19,12 @@ port 18789 free at probe but fails at launch -> retry 18790 -> gateway succeeds
 3. Run without explicit `--port`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.FailPorts = "18789"
 	return nil
 }
