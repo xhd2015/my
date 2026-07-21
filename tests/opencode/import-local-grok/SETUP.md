@@ -9,7 +9,8 @@ my opencode --import-local-grok -> auth.json with xai oauth
 
 ## Preconditions
 
-- Module root is `filepath.Join(d.DOCTEST_ROOT, "..", "..")`.
+- Module root is `filepath.Join(d.DOCTEST_ROOT, "..", "..", "..")`
+  (`tests/opencode/import-local-grok` → repo root).
 - OpenCode data dir is isolated per test via `MY_OPENCODE_DATA_DIR` (never the real user data dir).
 - Grok auth path is set via `MY_GROK_AUTH_PATH` to leaf fixtures under `testdata/`.
 - The `my` CLI is built to `binPath` before each test run.
@@ -40,8 +41,7 @@ import (
 )
 
 func Setup(t *testing.T, d *session.Doctest, req *Request) error {
-	doctestRoot = d.DOCTEST_ROOT
-	req.CommandDir = filepath.Clean(filepath.Join(d.DOCTEST_ROOT, "..", ".."))
+	req.CommandDir = filepath.Clean(filepath.Join(d.DOCTEST_ROOT, "..", "..", ".."))
 	tmp := t.TempDir()
 	req.OpenCodeDataDir = filepath.Join(tmp, "opencode-data")
 	req.BinPath = filepath.Join(tmp, "my")

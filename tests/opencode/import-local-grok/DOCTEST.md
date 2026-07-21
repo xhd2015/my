@@ -62,6 +62,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/xhd2015/doctest/session"
 )
 
 type Request struct {
@@ -81,8 +83,9 @@ type Response struct {
 	AuthPath string
 }
 
-func Run(t *testing.T, req *Request) (*Response, error) {
+func Run(t *testing.T, d *session.Doctest, req *Request) (*Response, error) {
 	t.Helper()
+	_ = d
 	args := []string{"opencode", "--import-local-grok"}
 	if len(req.PreseedAuthJSON) > 0 {
 		if err := os.MkdirAll(req.OpenCodeDataDir, 0o755); err != nil {
@@ -188,15 +191,9 @@ func assertNoSecretsInOutput(t *testing.T, out string) {
 	}
 }
 
-// doctestRoot is set from d.DOCTEST_ROOT in root Setup for fixture helpers.
-var doctestRoot string
-
-func copyFixture(t *testing.T, rel string) string {
+func copyFixture(t *testing.T, d *session.Doctest, rel string) string {
 	t.Helper()
-	if doctestRoot == "" {
-		t.Fatal("doctestRoot unset; root Setup must run first")
-	}
-	src := filepath.Join(doctestRoot, rel)
+	src := filepath.Join(d.DOCTEST_ROOT, rel)
 	data, err := os.ReadFile(src)
 	if err != nil {
 		t.Fatalf("read fixture %s: %v", rel, err)
@@ -217,9 +214,9 @@ func writeTempJSON(t *testing.T, name string, content []byte) string {
 	return p
 }
 
-func mustRun(t *testing.T, req *Request) *Response {
+func mustRun(t *testing.T, d *session.Doctest, req *Request) *Response {
 	t.Helper()
-	resp, err := Run(t, req)
+	resp, err := Run(t, d, req)
 	if err != nil {
 		t.Fatalf("Run: %v", err)
 	}
@@ -237,8 +234,11 @@ func assertStdoutMentionsImport(t *testing.T, stdout, authPath string) {
 	}
 }
 
-func assertErrorResponse(t *testing.T, resp Response) {
+func assertErrorResponse(t *testing.T, resp *Response) {
 	t.Helper()
+	if resp == nil {
+		t.Fatal("expected non-nil Response")
+	}
 	if resp.ExitCode == 0 {
 		t.Fatalf("expected non-zero exit, got 0 stdout=%q stderr=%q", resp.Stdout, resp.Stderr)
 	}
