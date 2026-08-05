@@ -1,0 +1,33 @@
+package skills
+
+import (
+	"fmt"
+	"io"
+)
+
+const helpText = `Usage: my skills [options] [<name>]
+
+Manage skill directories and config-only name associations (points).
+
+Root flags (mutually exclusive with each other and with <name>):
+  --list                     List discovered skills and points
+  --list-dirs                List registered skill roots
+  --add-dir <DIR>            Register a skill root directory
+      --note <text>          Optional note for --add-dir
+  --remove-dir <DIR>         Unregister a skill root directory
+
+Skill operations:
+  <name>                     Show skill SKILL.md (path + body)
+  <name> --header            Show path + YAML frontmatter only
+  <name> --point-to <TO-DIR> Point name to a skill directory (config only)
+  <name> --unpoint           Remove a point association
+
+Options:
+  -h, --help                 Show this help
+
+Config: $MY_CONFIG_DIR/skills.json (default ~/.config/my/skills.json)
+`
+
+func printHelp(w io.Writer) {
+	fmt.Fprint(w, helpText)
+}

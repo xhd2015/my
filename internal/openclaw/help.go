@@ -14,6 +14,7 @@ Usage: my <command> [options]
 Commands:
   openclaw    OpenClaw data-dir registry and Podman launcher
   opencode    OpenCode auth import and utilities
+  skills      Skill directory registry, show, and point associations
 
 Run 'my <command> --help' for command-specific help.
 `
