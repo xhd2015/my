@@ -1,9 +1,9 @@
 # Scenario
 
-**Feature**: `--list` discovers skills from roots and points
+**Feature**: `--list` (and bare no-args) discovers skills from roots and points
 
 ```
-skills.Run([--list]) -> NAME/SOURCE/PATH table or empty error
+skills.Run([--list]) or skills.Run([]) -> NAME/SOURCE/PATH table or empty error
 ```
 
 ## Preconditions
@@ -12,7 +12,7 @@ skills.Run([--list]) -> NAME/SOURCE/PATH table or empty error
 
 ## Steps
 
-1. Set Args to --list; descendants seed roots/points.
+1. Set Args to --list by default; bare-* leaves override to `[]`; descendants seed roots/points.
 
 ```go
 import (

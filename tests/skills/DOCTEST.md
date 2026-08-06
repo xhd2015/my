@@ -22,10 +22,10 @@ and stdout/stderr writers. No process env mutation, no binary build, no cwd chan
 **Behaviors**
 
 - **add-dir / remove-dir / list-dirs** — manage registered skill roots in config.
-- **list** — scan roots + points; columns NAME, SOURCE (`dir`|`point`), PATH; warn on missing roots.
+- **list** — scan roots + points; columns NAME, SOURCE (`dir`|`point`), PATH; warn on missing roots. Bare `my skills` (no args) is the same as `--list`.
 - **show `<name>`** — resolve (points exact → basename / frontmatter name / unique prefix); print `SKILL.md` path + body (or `--header` frontmatter only).
 - **point-to / unpoint** — config association only; never create/copy/symlink under TO-DIR; do not print skill body when pointing.
-- **help** — `-h` / `--help` usage; root flags mutually exclusive with each other and with skill name.
+- **help** — `-h` / `--help` usage only (not bare); root flags mutually exclusive with each other and with skill name.
 
 ## How to Run
 
@@ -50,7 +50,9 @@ operation (most-significant split)
 │   └── populated
 ├── list/
 │   ├── empty-error
+│   ├── bare-empty-error
 │   ├── multi-root-discovery
+│   ├── bare-no-args
 │   ├── missing-root-warns
 │   ├── with-points-source
 │   └── point-outside-roots
@@ -110,7 +112,9 @@ operation (most-significant split)
 | list-dirs empty | `list-dirs/empty` |
 | list-dirs populated | `list-dirs/populated` |
 | list empty error | `list/empty-error` |
+| list bare empty error | `list/bare-empty-error` |
 | list multi-root | `list/multi-root-discovery` |
+| list bare no args | `list/bare-no-args` |
 | list missing root warns | `list/missing-root-warns` |
 | list with points source | `list/with-points-source` |
 | list point outside roots | `list/point-outside-roots` |

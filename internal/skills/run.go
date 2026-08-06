@@ -28,7 +28,8 @@ func Run(args []string, opts Options) int {
 		stderr = os.Stderr
 	}
 
-	if len(args) == 0 || wantsHelp(args) {
+	// Help only via -h/--help. Bare `my skills` (no args) lists skills, same as --list.
+	if wantsHelp(args) {
 		printHelp(stdout)
 		return 0
 	}
@@ -218,8 +219,8 @@ func Run(args []string, opts Options) int {
 	case name != "":
 		return runShow(stdout, stderr, f, name, header)
 	default:
-		printHelp(stdout)
-		return 0
+		// No root flags and no skill name: default action is list (same as --list).
+		return runList(stdout, stderr, f)
 	}
 }
 

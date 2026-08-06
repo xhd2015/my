@@ -9,8 +9,10 @@ const helpText = `Usage: my skills [options] [<name>]
 
 Manage skill directories and config-only name associations (points).
 
+With no options and no <name>, lists discovered skills and points (same as --list).
+
 Root flags (mutually exclusive with each other and with <name>):
-  --list                     List discovered skills and points
+  --list                     List discovered skills and points (default when bare)
   --list-dirs                List registered skill roots
   --add-dir <DIR>            Register a skill root directory
       --note <text>          Optional note for --add-dir
