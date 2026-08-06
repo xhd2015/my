@@ -19,8 +19,12 @@ my openclaw run-in-podman -> Podman stub (images/build/run)
 3. Leaf configures rebuild flags and registry image metadata.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	return nil
 }
 ```

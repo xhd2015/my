@@ -9,7 +9,8 @@ my opencode --import-local-grok -> auth.json with xai oauth
 
 ## Preconditions
 
-- Module root is `filepath.Join(DOCTEST_ROOT, "..", "..")`.
+- Module root is `filepath.Join(d.DOCTEST_ROOT, "..", "..", "..")`
+  (`tests/opencode/import-local-grok` → repo root).
 - OpenCode data dir is isolated per test via `MY_OPENCODE_DATA_DIR` (never the real user data dir).
 - Grok auth path is set via `MY_GROK_AUTH_PATH` to leaf fixtures under `testdata/`.
 - The `my` CLI is built to `binPath` before each test run.
@@ -25,6 +26,7 @@ my opencode --import-local-grok -> auth.json with xai oauth
 
 - Destination file: `<MY_OPENCODE_DATA_DIR>/auth.json`.
 - Tests do not call live xAI APIs.
+- Inject context via `d *session.Doctest` (one-process suite; no free `DOCTEST_*` vars).
 
 ```go
 import (
@@ -34,15 +36,17 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/xhd2015/doctest/session"
 )
 
-func Setup(t *testing.T, req *Request) error {
-	req.CommandDir = filepath.Clean(filepath.Join(DOCTEST_ROOT, "..", ".."))
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.CommandDir = filepath.Clean(filepath.Join(d.DOCTEST_ROOT, "..", "..", ".."))
 	tmp := t.TempDir()
 	req.OpenCodeDataDir = filepath.Join(tmp, "opencode-data")
 	req.BinPath = filepath.Join(tmp, "my")
 
-	build := exec.Command("go", "build", "-o", req.BinPath, "./cmd/my/")
+	build := exec.Command("go", "build", "-buildvcs=false", "-o", req.BinPath, "./cmd/my/")
 	build.Dir = req.CommandDir
 	if output, err := build.CombinedOutput(); err != nil {
 		return fmt.Errorf("go build my: %w: %s", err, strings.TrimSpace(string(output)))
@@ -51,4 +55,5 @@ func Setup(t *testing.T, req *Request) error {
 		return err
 	}
 	return nil
-}```
+}
+```

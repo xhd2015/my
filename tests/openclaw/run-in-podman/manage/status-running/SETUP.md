@@ -8,10 +8,14 @@
 2. Run `my openclaw run-in-podman --status`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
 	req.Subcommand = "run-in-podman"
 	req.Status = true
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.PodmanContainerDataDir = req.RunDataDir
 	return markContainerRunning(req, "openclaw-gateway")
 }

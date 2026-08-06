@@ -10,10 +10,10 @@
 ```go
 import "path/filepath"
 
-func Setup(t *testing.T, req *Request) error {
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
 	req.Subcommand = "run-in-podman"
 	req.Restart = true
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.PodmanImageExists = true
 	hash, err := hashFileSHA256(filepath.Join(req.CommandDir, "internal", "openclaw", "container", "Containerfile"))
 	if err != nil {

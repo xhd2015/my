@@ -9,12 +9,14 @@
 3. Run `my openclaw run --test-slack --data-dir <fixture>`.
 
 ```go
-import "path/filepath"
-
-func Setup(t *testing.T, req *Request) error {
+import (
+	"path/filepath"
+	"github.com/xhd2015/doctest/session"
+)
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
 	req.TestSlack = true
 	req.SlackStub = true
-	req.RunDataDir = copyFixtureDir(t, filepath.Join(DOCTEST_ROOT, "run", "manage", "test-slack-running", "testdata", "with-slack"))
+	req.RunDataDir = copyFixtureDir(t, filepath.Join(d.DOCTEST_ROOT, "run", "manage", "test-slack-running", "testdata", "with-slack"))
 	return markGatewayRunning(t, req)
 }
 ```

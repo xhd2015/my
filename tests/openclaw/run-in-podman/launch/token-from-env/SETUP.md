@@ -17,8 +17,12 @@ Token resolver <- .env (OPENCLAW_GATEWAY_TOKEN) -> podman run env
 2. Run command.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-env-only")
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.RunDataDir = fixtureDataDir(t, d, "with-env-only")
 	req.PodmanImageExists = true
 	return nil
 }

@@ -18,8 +18,12 @@ ports 18789-18790 busy -> my openclaw run selects 18791 and notes bump on stdout
 3. Run without explicit `--port`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.BusyPorts = "18789,18790"
 	return nil
 }

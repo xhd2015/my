@@ -18,9 +18,11 @@ my openclaw run-in-podman --data-dir <path> -> Podman stub -> gateway container
 2. Descendants configure data dir fixtures, flags, and registry image state.
 
 ```go
-import "path/filepath"
-
-func Setup(t *testing.T, req *Request) error {
+import (
+	"path/filepath"
+	"github.com/xhd2015/doctest/session"
+)
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
 	req.Subcommand = "run-in-podman"
 	req.ContainerName = ""
 	req.Port = ""
@@ -28,9 +30,9 @@ func Setup(t *testing.T, req *Request) error {
 	return nil
 }
 
-func fixtureDataDir(t *testing.T, name string) string {
+func fixtureDataDir(t *testing.T, d *session.Doctest, name string) string {
 	t.Helper()
-	src := filepath.Join(DOCTEST_ROOT, "run-in-podman", "testdata", name)
+	src := filepath.Join(d.DOCTEST_ROOT, "run-in-podman", "testdata", name)
 	return copyFixtureDir(t, src)
 }
 ```
