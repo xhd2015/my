@@ -19,7 +19,14 @@ my openclaw run-in-podman -> Podman stub (stop/rm/run) -> dashboard URL on stdou
 3. Leaf sets container name, port, and token source fixtures.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.PodmanImageExists = true
 	return nil
 }

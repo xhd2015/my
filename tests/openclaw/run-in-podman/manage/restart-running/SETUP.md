@@ -8,12 +8,18 @@
 2. Run `my openclaw run-in-podman --restart` without `--data-dir`.
 
 ```go
-import "path/filepath"
+import (
+	"path/filepath"
+	"testing"
 
-func Setup(t *testing.T, req *Request) error {
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Subcommand = "run-in-podman"
 	req.Restart = true
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.PodmanContainerDataDir = req.RunDataDir
 	req.PodmanImageExists = true
 	hash, err := hashFileSHA256(filepath.Join(req.CommandDir, "internal", "openclaw", "container", "Containerfile"))

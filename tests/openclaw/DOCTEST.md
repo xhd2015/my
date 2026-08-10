@@ -60,7 +60,7 @@ doctest test -v ./tests/openclaw
 
 ```
 subcommand
-├── registry/
+├── openclaw-registry/
 │   ├── add/
 │   │   ├── path-exists/
 │   │   │   ├── new-dir
@@ -130,12 +130,12 @@ subcommand
 
 | Leaf | Path |
 |------|------|
-| add new dir | `registry/add/path-exists/new-dir` |
-| add with note | `registry/add/path-exists/with-note` |
-| add duplicate warns | `registry/add/path-exists/duplicate-warns` |
-| add missing dir | `registry/add/path-missing/missing-dir` |
-| list empty | `registry/list/empty` |
-| list populated | `registry/list/populated` |
+| add new dir | `openclaw-registry/add/path-exists/new-dir` |
+| add with note | `openclaw-registry/add/path-exists/with-note` |
+| add duplicate warns | `openclaw-registry/add/path-exists/duplicate-warns` |
+| add missing dir | `openclaw-registry/add/path-missing/missing-dir` |
+| list empty | `openclaw-registry/list/empty` |
+| list populated | `openclaw-registry/list/populated` |
 | missing data dir | `run-in-podman/prerequisites/missing-data-dir` |
 | missing openclaw.json | `run-in-podman/prerequisites/missing-openclaw-json` |
 | missing token | `run-in-podman/prerequisites/missing-token` |
@@ -189,6 +189,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/xhd2015/doctest/session"
 )
 
 type Request struct {
@@ -236,6 +238,7 @@ type Request struct {
 	PodmanImageExists      bool
 	PodmanMachineRunning   bool
 	PodmanContainerRunning bool
+	PodmanHasCurl          bool
 	RegistrySeed           []byte
 }
 
@@ -302,8 +305,8 @@ func isolatedEnv(req *Request) []string {
 	if req.PodmanContainerDataDir != "" {
 		env = append(env, "PODMAN_STUB_DATA_DIR="+req.PodmanContainerDataDir)
 	}
-	if v := os.Getenv("PODMAN_STUB_HAS_CURL"); v != "" {
-		env = append(env, "PODMAN_STUB_HAS_CURL="+v)
+	if req.PodmanHasCurl {
+		env = append(env, "PODMAN_STUB_HAS_CURL=1")
 	}
 	return env
 }
@@ -552,7 +555,8 @@ func parseRegistry(data []byte) (*registryFile, error) {
 	return &reg, nil
 }
 
-func Run(t *testing.T, req *Request) (*Response, error) {
+func Run(t *testing.T, d *session.Doctest, req *Request) (*Response, error) {
+	_ = d
 	if req.PodmanLog != "" {
 		if err := os.WriteFile(req.PodmanLog, nil, 0o644); err != nil && !os.IsNotExist(err) {
 			return nil, err

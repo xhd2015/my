@@ -17,10 +17,16 @@ my openclaw run-in-podman --data-dir <valid> -> podman stop/rm/run -> dashboard 
 2. Run with default container name and port.
 
 ```go
-import "path/filepath"
+import (
+	"path/filepath"
+	"testing"
 
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.PodmanImageExists = true
 	hash, err := hashFileSHA256(filepath.Join(req.CommandDir, "internal", "openclaw", "container", "Containerfile"))
 	if err != nil {

@@ -14,9 +14,16 @@ my openclaw run --<action> -> openclaw stub gateway state -> stdout/stderr
 - Slack tests may set `MY_OPENCLAW_SLACK_STUB=1` to skip real Slack HTTP.
 
 ```go
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
 import "os"
 
-func Setup(t *testing.T, req *Request) error {
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Subcommand = "run"
 	return nil
 }

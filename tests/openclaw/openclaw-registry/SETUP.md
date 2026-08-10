@@ -17,7 +17,14 @@ my openclaw add/list -> Config store (registry JSON)
 1. Set `req.Subcommand` to either `add` or `list` in descendant nodes.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Rebuild = false
 	req.PodmanImageExists = false
 	req.ContainerName = ""

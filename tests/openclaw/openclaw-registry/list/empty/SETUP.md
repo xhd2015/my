@@ -18,9 +18,11 @@ my openclaw list <- empty Config store -> "(no data dirs registered)"
 import (
 	"os"
 	"path/filepath"
+	"github.com/xhd2015/doctest/session"
 )
 
-func Setup(t *testing.T, req *Request) error {
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	_ = os.Remove(filepath.Join(req.ConfigDir, "openclaw.json"))
 	return nil
 }

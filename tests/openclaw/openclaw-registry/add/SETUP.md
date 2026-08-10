@@ -17,7 +17,14 @@ my openclaw add data-dir <path> [--note] -> Config store
 2. Descendants set `DataDirPath`, `Note`, and registry preconditions.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Subcommand = "add"
 	return nil
 }

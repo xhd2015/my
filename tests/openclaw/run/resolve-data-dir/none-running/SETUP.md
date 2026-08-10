@@ -9,7 +9,14 @@
 3. Run `my openclaw run --status` without `--data-dir`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	dirA := minimalDataDir(t, "registered-a")
 	dirB := minimalDataDir(t, "registered-b")
 	return seedRegistry(req, dirA, dirB)

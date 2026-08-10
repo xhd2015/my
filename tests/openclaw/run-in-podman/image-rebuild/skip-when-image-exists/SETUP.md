@@ -20,9 +20,11 @@ my openclaw run-in-podman -> Podman stub (images ok, no build, run only)
 ```go
 import (
 	"path/filepath"
+	"github.com/xhd2015/doctest/session"
 )
 
-func Setup(t *testing.T, req *Request) error {
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.PodmanImageExists = true
 	hash, err := currentContainerfileHash(req.CommandDir)
 	if err != nil {

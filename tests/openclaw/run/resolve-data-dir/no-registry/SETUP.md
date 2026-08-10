@@ -11,9 +11,11 @@
 import (
 	"os"
 	"path/filepath"
+	"github.com/xhd2015/doctest/session"
 )
 
-func Setup(t *testing.T, req *Request) error {
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.RegistrySeed = nil
 	err := os.Remove(filepath.Join(req.ConfigDir, "openclaw.json"))
 	if err != nil && !os.IsNotExist(err) {

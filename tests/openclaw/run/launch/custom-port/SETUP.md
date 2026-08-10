@@ -18,8 +18,15 @@ my openclaw run --port 19999 -> openclaw gateway --port 19999 and dashboard URL 
 3. Run command.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.Port = "19999"
 	return nil
 }
