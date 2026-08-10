@@ -20,7 +20,14 @@ my openclaw run --data-dir <valid> -> openclaw stub -> dashboard URL on stdout
 3. Invoke shared `Run` from `DOCTEST.md`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.BusyPorts = ""
 	return nil
 }

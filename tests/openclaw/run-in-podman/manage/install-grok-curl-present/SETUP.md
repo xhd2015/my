@@ -8,10 +8,17 @@
 2. Run `my openclaw run-in-podman --install-grok`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Subcommand = "run-in-podman"
 	req.InstallGrok = true
-	t.Setenv("PODMAN_STUB_HAS_CURL", "1")
+	req.PodmanHasCurl = true
 	return markContainerRunning(req, "openclaw-gateway")
 }
 ```

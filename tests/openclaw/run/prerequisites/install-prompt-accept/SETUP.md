@@ -23,10 +23,12 @@ my openclaw run --data-dir <valid> -> prompt yes -> npm stub installs openclaw -
 import (
 	"os"
 	"path/filepath"
+	"github.com/xhd2015/doctest/session"
 )
 
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.InstallPrompt = true
 	req.InstallAnswer = "yes"
 	req.BinDirOnlyPATH = true

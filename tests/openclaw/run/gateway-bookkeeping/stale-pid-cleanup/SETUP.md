@@ -10,9 +10,16 @@
 4. Run `my openclaw run --status --data-dir <fixture>`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Status = true
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.BusyPorts = "18789"
 	return writeGatewayBookkeeping(t, req.RunDataDir, 999999, 18789)
 }

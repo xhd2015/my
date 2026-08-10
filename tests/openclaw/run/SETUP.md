@@ -22,18 +22,22 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
 )
 
-func Setup(t *testing.T, req *Request) error {
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Subcommand = "run"
 	req.Port = ""
 	req.BusyPorts = ""
 	return nil
 }
 
-func fixtureDataDir(t *testing.T, name string) string {
+func fixtureDataDir(t *testing.T, d *session.Doctest, name string) string {
 	t.Helper()
-	src := filepath.Join(DOCTEST_ROOT, "run-in-podman", "testdata", name)
+	src := filepath.Join(d.DOCTEST_ROOT, "run-in-podman", "testdata", name)
 	return copyFixtureDir(t, src)
 }
 

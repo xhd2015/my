@@ -21,10 +21,12 @@ my openclaw run --data-dir <valid> -> openclaw not found + install instructions,
 import (
 	"os"
 	"path/filepath"
+	"github.com/xhd2015/doctest/session"
 )
 
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.BinDirOnlyPATH = true
 	stub := filepath.Join(req.BinDir, "openclaw")
 	if err := os.Remove(stub); err != nil && !os.IsNotExist(err) {

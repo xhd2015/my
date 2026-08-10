@@ -18,9 +18,15 @@
 - `0`
 
 ```go
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
 import "math"
 
-func Assert(t *testing.T, req *Request, resp *Response, err error) {
+func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err error) {
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +58,7 @@ func Assert(t *testing.T, req *Request, resp *Response, err error) {
 	if !ok {
 		t.Fatalf("xai.expires type %T", o["expires"])
 	}
-	wantMs := float64(4102444800000) // 2099-12-31T00:00:00Z
+	wantMs := float64(4102358400000) // 2099-12-31T00:00:00Z UTC Unix ms
 	if math.Abs(exp-wantMs) > 1 {
 		t.Fatalf("xai.expires = %v, want ~%v", exp, wantMs)
 	}

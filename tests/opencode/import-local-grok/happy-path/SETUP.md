@@ -7,7 +7,14 @@
 1. Leaf tests set `MY_GROK_AUTH_PATH` to grok fixtures.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.PreseedAuthJSON = nil
 	return nil
 }

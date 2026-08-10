@@ -31,13 +31,16 @@ jobs:
       # Layer model (DOCTEST_DESIGN_PRINCIPLE): discovery = in-process mass;
       # label e2e = full integration only. Prefer discovery for PR signal; e2e on full push.
       # Each stage writes its own coverprofile — same path overwrites (no merge).
+      # Cover note: doctest -coverprofile is unsupported with multi-package trees
+      # (e.g. tests/skills leaf packages). Keep -cover/-covermode/-coverpkg for
+      # analysis; omit -coverprofile so ./... discovery stays valid. Merged report
+      # still includes go test coverage-gotest.out.
       - name: Doctest discovery (in-process mass)
         # --label '!e2e' skips e2e; heavy may still run. Fast PR feedback vs --label-all.
         run: |
           doctest test --label '!e2e' -count=1 \
             -cover -covermode="$COVERMODE" \
             -coverpkg="$COVERPKG" \
-            -coverprofile=coverage-doctest-discovery.out \
             ./...
 
       - name: Doctest e2e (full integration)
@@ -48,7 +51,6 @@ jobs:
           doctest test --label e2e -count=1 \
             -cover -covermode="$COVERMODE" \
             -coverpkg="$COVERPKG" \
-            -coverprofile=coverage-doctest-e2e.out \
             ./...
 
       - name: Install xgo (coverage merge)
@@ -72,7 +74,8 @@ jobs:
         run: |
           set -euo pipefail
           profiles=()
-          for f in coverage-gotest.out coverage-doctest-discovery.out coverage-doctest-e2e.out; do
+          # Doctest stages intentionally omit -coverprofile (multi-package trees).
+          for f in coverage-gotest.out; do
             if [[ -s "$f" ]]; then
               profiles+=("$f")
               echo "include $f ($(wc -c <"$f") bytes)"
@@ -84,7 +87,11 @@ jobs:
             echo "No coverage profiles found" >&2
             exit 1
           fi
-          xgo tool coverage merge -o coverage.out "${profiles[@]}"
+          if [[ ${#profiles[@]} -eq 1 ]]; then
+            cp "${profiles[0]}" coverage.out
+          else
+            xgo tool coverage merge -o coverage.out "${profiles[@]}"
+          fi
           go tool cover -func=coverage.out | tee coverage-func.txt
           {
             echo "## Coverage (merged)"
@@ -110,5 +117,3 @@ jobs:
             coverage.out
             coverage-func.txt
             coverage-gotest.out
-            coverage-doctest-discovery.out
-            coverage-doctest-e2e.out

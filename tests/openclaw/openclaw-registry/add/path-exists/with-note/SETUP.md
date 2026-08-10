@@ -16,7 +16,14 @@ my openclaw add data-dir <dir> --note "..." -> Config store (note field)
 1. Run `my openclaw add data-dir <path> --note "dev laptop"`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Note = "dev laptop"
 	return nil
 }

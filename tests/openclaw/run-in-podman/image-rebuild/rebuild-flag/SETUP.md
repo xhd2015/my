@@ -17,9 +17,15 @@ my openclaw run-in-podman --rebuild -> Podman stub (build + run)
 2. Set `req.Rebuild = true`.
 
 ```go
-import "path/filepath"
+import (
+	"path/filepath"
+	"testing"
 
-func Setup(t *testing.T, req *Request) error {
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.Rebuild = true
 	req.PodmanImageExists = true
 	req.RegistrySeed = []byte(`{

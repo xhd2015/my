@@ -18,8 +18,15 @@
 3. Run command.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "with-token")
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
+	req.RunDataDir = fixtureDataDir(t, d, "with-token")
 	req.Port = "18789"
 	req.BusyPorts = "18789"
 	return nil

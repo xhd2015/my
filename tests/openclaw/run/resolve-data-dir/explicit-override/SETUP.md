@@ -9,7 +9,14 @@
 3. Run `my openclaw run --status --data-dir <second>`.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	dirA := minimalDataDir(t, "explicit-a")
 	dirB := minimalDataDir(t, "explicit-b")
 	if err := seedRegistry(req, dirA, dirB); err != nil {

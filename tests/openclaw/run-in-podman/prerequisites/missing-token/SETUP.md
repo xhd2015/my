@@ -17,8 +17,15 @@ my openclaw run-in-podman --data-dir <no-token-dir> -> token error, exit 1
 2. Run command.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.RunDataDir = fixtureDataDir(t, "no-token")
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
+	req.RunDataDir = fixtureDataDir(t, d, "no-token")
 	return nil
 }
 ```

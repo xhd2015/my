@@ -8,8 +8,14 @@
 2. Import from valid grok fixture.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
-	req.GrokAuthPath = copyFixture(t, "testdata/grok-auth-valid.json")
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	req.GrokAuthPath = copyFixture(t, d, "testdata/grok-auth-valid.json")
 	req.PreseedAuthJSON = []byte(`{
   "deepseek": {
     "type": "api",

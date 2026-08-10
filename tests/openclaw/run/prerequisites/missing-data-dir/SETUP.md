@@ -16,9 +16,15 @@ my openclaw run --data-dir <missing> -> validation error, exit 1
 2. Run command.
 
 ```go
-import "path/filepath"
+import (
+	"path/filepath"
+	"testing"
 
-func Setup(t *testing.T, req *Request) error {
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.RunDataDir = filepath.Join(t.TempDir(), "missing-data-dir")
 	return nil
 }

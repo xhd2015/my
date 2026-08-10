@@ -19,7 +19,14 @@ my openclaw run --data-dir <path> -> validation error, exit 1
 2. No successful `openclaw gateway` invocation should occur.
 
 ```go
-func Setup(t *testing.T, req *Request) error {
+import (
+	"testing"
+
+	"github.com/xhd2015/doctest/session"
+)
+
+func Setup(t *testing.T, d *session.Doctest, req *Request) error {
+	_ = d
 	req.BusyPorts = ""
 	req.Port = ""
 	return nil
