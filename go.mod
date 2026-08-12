@@ -3,7 +3,7 @@ module github.com/xhd2015/my
 go 1.25.10
 
 require (
-	github.com/xhd2015/less-flags v1.0.0
+	github.com/xhd2015/less-flags v1.0.2
 	modernc.org/sqlite v1.53.0
 )
 
@@ -13,6 +13,7 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
+	github.com/xhd2015/dot-pkgs/go-pkgs v0.0.117
 	golang.org/x/sys v0.44.0 // indirect
 	modernc.org/libc v1.73.4 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
