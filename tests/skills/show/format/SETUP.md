@@ -3,7 +3,8 @@
 **Feature**: show output formats: full body vs --header
 
 ```
-default: path blank body; --header: path blank frontmatter only
+default: display path blank body; --header: display path blank frontmatter only
+# display path = pathfmt.TildeHome(SKILL.md abs)
 ```
 
 ## Preconditions

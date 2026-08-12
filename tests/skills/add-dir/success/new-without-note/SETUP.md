@@ -3,7 +3,7 @@
 **Feature**: add new dir without --note
 
 ```
-added skill dir: <abs> on stdout; skills.json entry
+added skill dir: <display path> on stdout; skills.json stores absolute path
 ```
 
 ## Preconditions

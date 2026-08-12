@@ -39,8 +39,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if f.Points[req.SkillName].Path != req.ToDir {
 		t.Fatalf("path = %q want %q", f.Points[req.SkillName].Path, req.ToDir)
 	}
-	if !strings.Contains(resp.Stdout, req.ToDir) {
-		t.Fatalf("stdout:\n%s", resp.Stdout)
+	if !strings.Contains(resp.Stdout, displayPath(req.ToDir)) {
+		t.Fatalf("stdout missing display path %q:\n%s", displayPath(req.ToDir), resp.Stdout)
 	}
 }
 

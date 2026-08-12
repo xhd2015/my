@@ -33,8 +33,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if resp.ExitCode != 0 {
 		t.Fatalf("exit = %d stderr=%q", resp.ExitCode, resp.Stderr)
 	}
-	if !strings.Contains(resp.Stdout, "removed skill dir:") || !strings.Contains(resp.Stdout, req.SkillRootA) {
-		t.Fatalf("stdout:\n%s", resp.Stdout)
+	if !strings.Contains(resp.Stdout, "removed skill dir:") || !strings.Contains(resp.Stdout, displayPath(req.SkillRootA)) {
+		t.Fatalf("stdout missing removed message or display path %q:\n%s", displayPath(req.SkillRootA), resp.Stdout)
 	}
 	f, err := parseSkillsJSON(resp.SkillsJSON)
 	if err != nil {

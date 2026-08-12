@@ -35,8 +35,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(resp.Stderr, "warning: no YAML frontmatter") {
 		t.Fatalf("stderr missing warning:\n%s", resp.Stderr)
 	}
-	if !strings.Contains(resp.Stdout, req.SkillDir) {
-		t.Fatalf("stdout missing path:\n%s", resp.Stdout)
+	if !strings.Contains(resp.Stdout, displayPath(req.SkillDir)) {
+		t.Fatalf("stdout missing display path %q:\n%s", displayPath(req.SkillDir), resp.Stdout)
 	}
 }
 

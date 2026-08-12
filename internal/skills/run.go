@@ -242,14 +242,14 @@ func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note st
 	info, err := os.Stat(abs)
 	if err != nil {
 		if os.IsNotExist(err) {
-			fmt.Fprintf(stderr, "error: path not found: %s\n", abs)
+			fmt.Fprintf(stderr, "error: path not found: %s\n", displayPath(abs))
 			return 1
 		}
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
 	if !info.IsDir() {
-		fmt.Fprintf(stderr, "error: path is not a directory: %s\n", abs)
+		fmt.Fprintf(stderr, "error: path is not a directory: %s\n", displayPath(abs))
 		return 1
 	}
 
@@ -262,7 +262,7 @@ func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note st
 					return 1
 				}
 			}
-			fmt.Fprintf(stderr, "warning: skill dir already registered: %s\n", abs)
+			fmt.Fprintf(stderr, "warning: skill dir already registered: %s\n", displayPath(abs))
 			return 0
 		}
 	}
@@ -276,7 +276,7 @@ func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note st
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "added skill dir: %s\n", abs)
+	fmt.Fprintf(stdout, "added skill dir: %s\n", displayPath(abs))
 	return 0
 }
 
@@ -294,7 +294,7 @@ func runRemoveDir(stdout, stderr io.Writer, configDir string, f *File, dir strin
 		}
 	}
 	if idx < 0 {
-		fmt.Fprintf(stderr, "error: skill dir not registered: %s\n", abs)
+		fmt.Fprintf(stderr, "error: skill dir not registered: %s\n", displayPath(abs))
 		return 1
 	}
 	f.SkillDirs = append(f.SkillDirs[:idx], f.SkillDirs[idx+1:]...)
@@ -302,6 +302,6 @@ func runRemoveDir(stdout, stderr io.Writer, configDir string, f *File, dir strin
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "removed skill dir: %s\n", abs)
+	fmt.Fprintf(stdout, "removed skill dir: %s\n", displayPath(abs))
 	return 0
 }

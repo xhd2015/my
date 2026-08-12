@@ -1,8 +1,8 @@
 ## Expected
 
 - Exit 0.
-- Stdout `pointed consolidate -> <abs>`.
-- points[consolidate].path is abs skill dir.
+- Stdout `pointed consolidate -> <display path>` (`pathfmt.TildeHome`).
+- points[consolidate].path is abs skill dir (config stays absolute).
 - added_at non-empty.
 
 ## Side Effects
@@ -36,8 +36,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(resp.Stdout, "pointed") || !strings.Contains(resp.Stdout, req.SkillName) {
 		t.Fatalf("stdout:\n%s", resp.Stdout)
 	}
-	if !strings.Contains(resp.Stdout, req.ToDir) {
-		t.Fatalf("stdout missing path:\n%s", resp.Stdout)
+	if !strings.Contains(resp.Stdout, displayPath(req.ToDir)) {
+		t.Fatalf("stdout missing display path %q:\n%s", displayPath(req.ToDir), resp.Stdout)
 	}
 	// should not dump skill body
 	if strings.Contains(resp.Stdout, "---\nname:") {

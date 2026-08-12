@@ -8,17 +8,15 @@ empty registry, Args=[] -> error: no skill dirs registered + add-dir hint, exit 
 
 ## Preconditions
 
-- Missing or empty skills.json.
+- Missing or empty skills.json (root Setup creates empty ConfigDir with no skills.json).
 - Parent list Setup sets Args to `--list`; this leaf overrides to empty args.
 
 ## Steps
 
-1. Ensure no registry; Args = [].
+1. Override Args to bare `[]` (no `--list`); empty registry from parent ConfigDir.
 
 ```go
 import (
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/xhd2015/doctest/session"
@@ -26,9 +24,7 @@ import (
 
 func Setup(t *testing.T, d *session.Doctest, req *Request) error {
 	_ = d
-	_ = os.Remove(filepath.Join(req.ConfigDir, "skills.json"))
 	req.Args = []string{} // bare: override parent --list
 	return nil
 }
-
 ```

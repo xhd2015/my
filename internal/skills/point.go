@@ -18,7 +18,7 @@ func runPointTo(stdout, stderr io.Writer, configDir string, f *File, name, toDir
 	info, err := os.Stat(abs)
 	if err != nil {
 		if os.IsNotExist(err) {
-			fmt.Fprintf(stderr, "error: path not found: %s\n", abs)
+			fmt.Fprintf(stderr, "error: path not found: %s\n", displayPath(abs))
 			return 1
 		}
 		fmt.Fprintf(stderr, "error: %v\n", err)
@@ -31,14 +31,14 @@ func runPointTo(stdout, stderr io.Writer, configDir string, f *File, name, toDir
 		if filepath.Base(abs) == "SKILL.md" {
 			skillDir = filepath.Dir(abs)
 		} else {
-			fmt.Fprintf(stderr, "error: path is not a skill directory or SKILL.md: %s\n", abs)
+			fmt.Fprintf(stderr, "error: path is not a skill directory or SKILL.md: %s\n", displayPath(abs))
 			return 1
 		}
 	}
 
 	// require SKILL.md under skillDir
 	if _, ok := skillMDValid(skillDir); !ok {
-		fmt.Fprintf(stderr, "error: skill directory missing SKILL.md: %s\n", skillDir)
+		fmt.Fprintf(stderr, "error: skill directory missing SKILL.md: %s\n", displayPath(skillDir))
 		return 1
 	}
 
@@ -50,7 +50,7 @@ func runPointTo(stdout, stderr io.Writer, configDir string, f *File, name, toDir
 	}
 
 	if existing, ok := f.Points[name]; ok && existing.Path == skillDir {
-		fmt.Fprintf(stderr, "warning: already pointed: %s -> %s\n", name, skillDir)
+		fmt.Fprintf(stderr, "warning: already pointed: %s -> %s\n", name, displayPath(skillDir))
 		return 0
 	}
 
@@ -65,7 +65,7 @@ func runPointTo(stdout, stderr io.Writer, configDir string, f *File, name, toDir
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "pointed %s -> %s\n", name, skillDir)
+	fmt.Fprintf(stdout, "pointed %s -> %s\n", name, displayPath(skillDir))
 	return 0
 }
 

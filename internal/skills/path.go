@@ -4,7 +4,15 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt"
 )
+
+// displayPath returns the human-facing form of a path for CLI stdout/stderr.
+// Config storage and filesystem operations keep absolute paths.
+func displayPath(p string) string {
+	return pathfmt.TildeHome(p)
+}
 
 // resolvePath expands ~ and returns an absolute path.
 // Does not chdir; relative paths are resolved against the process cwd.

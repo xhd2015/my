@@ -175,7 +175,7 @@ func resolveName(name string, f *File, stderr interface {
 	if len(exactBase) > 1 {
 		cands := make([]string, len(exactBase))
 		for i, s := range exactBase {
-			cands[i] = s.Name + " (" + s.Path + ")"
+			cands[i] = s.Name + " (" + displayPath(s.Path) + ")"
 		}
 		return "", "", "error: ambiguous skill name: " + name, cands
 	}
@@ -193,7 +193,7 @@ func resolveName(name string, f *File, stderr interface {
 	if len(exactFM) > 1 {
 		cands := make([]string, len(exactFM))
 		for i, s := range exactFM {
-			cands[i] = s.Name + " (" + s.Path + ")"
+			cands[i] = s.Name + " (" + displayPath(s.Path) + ")"
 		}
 		return "", "", "error: ambiguous skill name: " + name, cands
 	}

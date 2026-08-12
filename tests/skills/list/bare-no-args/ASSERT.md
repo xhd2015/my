@@ -47,9 +47,10 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(out, "dir") {
 		t.Fatalf("stdout missing SOURCE dir:\n%s", out)
 	}
-	if !strings.Contains(out, filepath.Join(req.SkillRootA, "skill-a")) &&
-		!strings.Contains(out, req.SkillRootA) {
-		t.Fatalf("stdout missing skill path under root A:\n%s", out)
+	skillA := filepath.Join(req.SkillRootA, "skill-a")
+	if !strings.Contains(out, displayPath(skillA)) &&
+		!strings.Contains(out, displayPath(req.SkillRootA)) {
+		t.Fatalf("stdout missing skill display path under root A:\n%s", out)
 	}
 }
 

@@ -31,8 +31,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if resp.ExitCode != 0 {
 		t.Fatalf("exit=%d stderr=%q", resp.ExitCode, resp.Stderr)
 	}
-	if !strings.Contains(resp.Stdout, req.SkillDir) {
-		t.Fatalf("expected path under %q:\n%s", req.SkillDir, resp.Stdout)
+	if !strings.Contains(resp.Stdout, displayPath(req.SkillDir)) {
+		t.Fatalf("expected display path under %q:\n%s", displayPath(req.SkillDir), resp.Stdout)
 	}
 	if !strings.Contains(resp.Stdout, "Consolidate me") {
 		t.Fatalf("body missing:\n%s", resp.Stdout)

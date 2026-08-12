@@ -3,7 +3,7 @@
 **Feature**: new point association
 
 ```
-pointed <name> -> <abs> on stdout; points entry written
+pointed <name> -> <display path> on stdout; points entry stores absolute path
 ```
 
 ## Preconditions

@@ -35,8 +35,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(resp.Stderr, "warning: skill dir already registered:") {
 		t.Fatalf("stderr missing warning:\n%s", resp.Stderr)
 	}
-	if !strings.Contains(resp.Stderr, req.SkillRootA) {
-		t.Fatalf("warning missing path:\n%s", resp.Stderr)
+	if !strings.Contains(resp.Stderr, displayPath(req.SkillRootA)) {
+		t.Fatalf("warning missing display path %q:\n%s", displayPath(req.SkillRootA), resp.Stderr)
 	}
 	f, err := parseSkillsJSON(resp.SkillsJSON)
 	if err != nil {

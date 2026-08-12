@@ -34,8 +34,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(resp.Stdout, req.SkillName) {
 		t.Fatalf("missing point name:\n%s", resp.Stdout)
 	}
-	if !strings.Contains(resp.Stdout, req.SkillDir) {
-		t.Fatalf("missing skill path:\n%s", resp.Stdout)
+	if !strings.Contains(resp.Stdout, displayPath(req.SkillDir)) {
+		t.Fatalf("missing skill display path %q:\n%s", displayPath(req.SkillDir), resp.Stdout)
 	}
 	if !strings.Contains(resp.Stdout, "point") {
 		t.Fatalf("missing SOURCE point:\n%s", resp.Stdout)

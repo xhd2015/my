@@ -23,7 +23,7 @@ func runList(stdout, stderr io.Writer, f *File) int {
 	var rows []listRow
 	found, missing := discoverAll(f, stderr)
 	for _, m := range missing {
-		fmt.Fprintf(stderr, "warning: skill dir missing: %s\n", m)
+		fmt.Fprintf(stderr, "warning: skill dir missing: %s\n", displayPath(m))
 	}
 	for _, s := range found {
 		rows = append(rows, listRow{
@@ -61,7 +61,7 @@ func runList(stdout, stderr io.Writer, f *File) int {
 	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(tw, "NAME\tSOURCE\tPATH")
 	for _, r := range rows {
-		fmt.Fprintf(tw, "%s\t%s\t%s\n", r.Name, r.Source, r.Path)
+		fmt.Fprintf(tw, "%s\t%s\t%s\n", r.Name, r.Source, displayPath(r.Path))
 	}
 	_ = tw.Flush()
 	fmt.Fprintf(stdout, "%d skills\n", len(rows))
@@ -76,7 +76,7 @@ func runListDirs(stdout io.Writer, f *File) int {
 	tw := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
 	fmt.Fprintln(tw, "PATH\tNOTE\tADDED_AT")
 	for _, d := range f.SkillDirs {
-		fmt.Fprintf(tw, "%s\t%s\t%s\n", d.Path, d.Note, d.AddedAt)
+		fmt.Fprintf(tw, "%s\t%s\t%s\n", displayPath(d.Path), d.Note, d.AddedAt)
 	}
 	_ = tw.Flush()
 	return 0

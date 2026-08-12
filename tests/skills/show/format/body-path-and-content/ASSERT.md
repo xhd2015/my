@@ -1,7 +1,7 @@
 ## Expected
 
 - Exit 0.
-- First line is absolute path to SKILL.md.
+- First line is display path (`pathfmt.TildeHome`) to SKILL.md.
 - Then blank line then file contents.
 - Stdout ends with trailing newline.
 - Body includes Line one and Line two.
@@ -35,7 +35,7 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if resp.ExitCode != 0 {
 		t.Fatalf("exit=%d stderr=%q", resp.ExitCode, resp.Stderr)
 	}
-	wantPath := filepath.Join(req.SkillDir, "SKILL.md")
+	wantPath := displayPath(filepath.Join(req.SkillDir, "SKILL.md"))
 	lines := strings.Split(resp.Stdout, "\n")
 	if len(lines) < 3 {
 		t.Fatalf("too few lines:\n%q", resp.Stdout)

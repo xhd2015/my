@@ -1,7 +1,7 @@
 ## Expected
 
 - Exit 0.
-- Stdout starts with abs path to SKILL.md.
+- Stdout starts with display path (`pathfmt.TildeHome`) to SKILL.md.
 - Body includes Hello body.
 
 ## Side Effects
@@ -33,7 +33,7 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if resp.ExitCode != 0 {
 		t.Fatalf("exit=%d stderr=%q", resp.ExitCode, resp.Stderr)
 	}
-	wantPath := filepath.Join(req.SkillDir, "SKILL.md")
+	wantPath := displayPath(filepath.Join(req.SkillDir, "SKILL.md"))
 	if !strings.HasPrefix(strings.TrimSpace(resp.Stdout), wantPath) && !strings.Contains(resp.Stdout, wantPath) {
 		t.Fatalf("stdout missing skill path %q:\n%s", wantPath, resp.Stdout)
 	}

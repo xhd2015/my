@@ -2,7 +2,7 @@
 
 - Exit 0.
 - Body is from pointed path (WINNER).
-- Stdout path is pointed skill SKILL.md.
+- Stdout path is pointed skill SKILL.md display path (`pathfmt.TildeHome`).
 
 ## Side Effects
 
@@ -35,8 +35,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(resp.Stdout, "WINNER") {
 		t.Fatalf("should show pointed body:\n%s", resp.Stdout)
 	}
-	if !strings.Contains(resp.Stdout, req.SkillDir) {
-		t.Fatalf("should show pointed path:\n%s", resp.Stdout)
+	if !strings.Contains(resp.Stdout, displayPath(req.SkillDir)) {
+		t.Fatalf("should show pointed display path %q:\n%s", displayPath(req.SkillDir), resp.Stdout)
 	}
 }
 

@@ -18,13 +18,14 @@ and stdout/stderr writers. No process env mutation, no binary build, no cwd chan
 - **Skill root** — absolute directory registered in `skill_dirs`; immediate children that contain `SKILL.md` are skills.
 - **Skill directory** — a directory with readable `SKILL.md` (body + optional YAML frontmatter).
 - **Point map** — `points[name]` maps a stable name to an absolute skill directory path (config-only; no FS install).
+- **Display path** — human-facing path string in stdout/stderr, produced by `pathfmt.TildeHome` (home → `~` only; **not** cwd-relative `pathfmt.Short`). Config/FS paths stay absolute.
 
 **Behaviors**
 
-- **add-dir / remove-dir / list-dirs** — manage registered skill roots in config.
-- **list** — scan roots + points; columns NAME, SOURCE (`dir`|`point`), PATH; warn on missing roots. Bare `my skills` (no args) is the same as `--list`.
-- **show `<name>`** — resolve (points exact → basename / frontmatter name / unique prefix); print `SKILL.md` path + body (or `--header` frontmatter only).
-- **point-to / unpoint** — config association only; never create/copy/symlink under TO-DIR; do not print skill body when pointing.
+- **add-dir / remove-dir / list-dirs** — manage registered skill roots in config; human messages embed display paths; stored paths stay absolute.
+- **list** — scan roots + points; columns NAME, SOURCE (`dir`|`point`), PATH (display path); warn on missing roots with display path. Bare `my skills` (no args) is the same as `--list`.
+- **show `<name>`** — resolve (points exact → basename / frontmatter name / unique prefix); print `SKILL.md` **display** path + body (or `--header` frontmatter only).
+- **point-to / unpoint** — config association only; never create/copy/symlink under TO-DIR; do not print skill body when pointing; messages use display paths.
 - **help** — `-h` / `--help` usage only (not bare); root flags mutually exclusive with each other and with skill name.
 
 ## How to Run
@@ -34,7 +35,8 @@ doctest vet ./tests/skills
 doctest test -v ./tests/skills
 ```
 
-All leaves are unlabeled L2 in-process. Expect classic RED until `internal/skills` is implemented.
+All leaves are unlabeled L2 in-process. Phase 2 expects **RED** until product wraps human-facing
+paths with `pathfmt.TildeHome` and go.mod requires+replaces `github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt`.
 
 Layer: **L2 only** — no `go build` of `cmd/my`, no `t.Setenv` / `os.Setenv` / `t.Chdir`.
 
@@ -55,7 +57,8 @@ operation (most-significant split)
 │   ├── bare-no-args
 │   ├── missing-root-warns
 │   ├── with-points-source
-│   └── point-outside-roots
+│   ├── point-outside-roots
+│   └── tilde-home-under-home
 ├── add-dir/
 │   ├── success/
 │   │   ├── new-without-note
@@ -82,7 +85,8 @@ operation (most-significant split)
 │   └── format/
 │       ├── body-path-and-content
 │       ├── header-with-frontmatter
-│       └── header-without-frontmatter
+│       ├── header-without-frontmatter
+│       └── tilde-home-first-line
 ├── point-to/
 │   ├── new-association
 │   ├── already-same-path
@@ -118,6 +122,7 @@ operation (most-significant split)
 | list missing root warns | `list/missing-root-warns` |
 | list with points source | `list/with-points-source` |
 | list point outside roots | `list/point-outside-roots` |
+| list tilde-home under home | `list/tilde-home-under-home` |
 | add-dir new no note | `add-dir/success/new-without-note` |
 | add-dir new with note | `add-dir/success/new-with-note` |
 | add-dir missing path | `add-dir/invalid-path/missing` |
@@ -137,6 +142,7 @@ operation (most-significant split)
 | show body path and content | `show/format/body-path-and-content` |
 | show header with frontmatter | `show/format/header-with-frontmatter` |
 | show header without frontmatter | `show/format/header-without-frontmatter` |
+| show tilde-home first line | `show/format/tilde-home-first-line` |
 | point-to new | `point-to/new-association` |
 | point-to already same | `point-to/already-same-path` |
 | point-to rebind | `point-to/rebind-other-path` |
@@ -164,6 +170,7 @@ import (
 	"time"
 
 	"github.com/xhd2015/doctest/session"
+	"github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt"
 	"github.com/xhd2015/my/internal/skills"
 )
 
@@ -359,6 +366,15 @@ func mustAbs(path string) string {
 		return path
 	}
 	return abs
+}
+
+// displayPath is the expected human-facing form for path embeds in skills CLI
+// stdout/stderr. Config storage and FS checks stay absolute.
+// Prefer this helper (or pathfmt.TildeHome directly) over bare abs in display asserts.
+// Note: module must require+replace github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt
+// (implementer wires go.mod); compile RED until then is classic TDD.
+func displayPath(path string) string {
+	return pathfmt.TildeHome(path)
 }
 
 ```

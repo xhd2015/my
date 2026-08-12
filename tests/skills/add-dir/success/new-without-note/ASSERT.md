@@ -1,7 +1,8 @@
 ## Expected
 
 - Exit 0.
-- Stdout contains `added skill dir:` and absolute path.
+- Stdout contains `added skill dir:` and display path (`pathfmt.TildeHome`).
+- skills.json path remains absolute.
 - skills.json has one skill_dirs entry with that path.
 - added_at non-empty RFC3339-like.
 
@@ -38,8 +39,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(resp.Stdout, "added skill dir:") {
 		t.Fatalf("stdout missing added message:\n%s", resp.Stdout)
 	}
-	if !strings.Contains(resp.Stdout, req.SkillRootA) {
-		t.Fatalf("stdout missing path:\n%s", resp.Stdout)
+	if !strings.Contains(resp.Stdout, displayPath(req.SkillRootA)) {
+		t.Fatalf("stdout missing display path %q:\n%s", displayPath(req.SkillRootA), resp.Stdout)
 	}
 	f, err := parseSkillsJSON(resp.SkillsJSON)
 	if err != nil {

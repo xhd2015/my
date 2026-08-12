@@ -24,10 +24,11 @@ func runShow(stdout, stderr io.Writer, f *File, name string, headerOnly bool) in
 		return 1
 	}
 	content := string(data)
+	shown := displayPath(skillMD)
 
 	if headerOnly {
 		fm, ok := extractFrontmatter(content)
-		fmt.Fprintln(stdout, skillMD)
+		fmt.Fprintln(stdout, shown)
 		fmt.Fprintln(stdout)
 		if !ok {
 			fmt.Fprintln(stderr, "warning: no YAML frontmatter")
@@ -41,7 +42,7 @@ func runShow(stdout, stderr io.Writer, f *File, name string, headerOnly bool) in
 	}
 
 	// path + blank + body, trailing newline
-	fmt.Fprintln(stdout, skillMD)
+	fmt.Fprintln(stdout, shown)
 	fmt.Fprintln(stdout)
 	// write body ensuring trailing newline
 	if !strings.HasSuffix(content, "\n") {

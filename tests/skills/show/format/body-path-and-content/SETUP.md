@@ -1,9 +1,9 @@
 # Scenario
 
-**Feature**: default show: abs SKILL.md path, blank line, body, trailing newline
+**Feature**: default show: display path (`pathfmt.TildeHome`) of SKILL.md, blank line, body, trailing newline
 
 ```
-stdout layout per D5
+stdout layout: TildeHome(SKILL.md) + blank + body + trailing newline
 ```
 
 ## Preconditions

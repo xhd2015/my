@@ -34,8 +34,8 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if !strings.Contains(resp.Stderr, "error: skill dir not registered:") {
 		t.Fatalf("stderr:\n%s", resp.Stderr)
 	}
-	if !strings.Contains(resp.Stderr, req.SkillRootA) {
-		t.Fatalf("stderr missing path:\n%s", resp.Stderr)
+	if !strings.Contains(resp.Stderr, displayPath(req.SkillRootA)) {
+		t.Fatalf("stderr missing display path %q:\n%s", displayPath(req.SkillRootA), resp.Stderr)
 	}
 }
 

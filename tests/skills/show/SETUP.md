@@ -1,6 +1,6 @@
 # Scenario
 
-**Feature**: show resolves skill name and prints SKILL.md
+**Feature**: show resolves skill name and prints SKILL.md (display path via `pathfmt.TildeHome`)
 
 ```
 skills.Run([name, optional --header]) -> path + body or header
