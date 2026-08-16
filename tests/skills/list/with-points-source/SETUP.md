@@ -1,9 +1,9 @@
 # Scenario
 
-**Feature**: points appear with SOURCE=point
+**Feature**: point to the same skill dir as a discovered skill is listed once
 
 ```
-registry with root skill + point entry -> list shows point SOURCE
+registry with root skill + point to that same dir -> one …/SKILL.md line
 ```
 
 ## Preconditions

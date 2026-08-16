@@ -3,12 +3,14 @@
 **Feature**: `--list` (and bare no-args) discovers skills from roots and points
 
 ```
-skills.Run([--list]) or skills.Run([]) -> NAME/SOURCE/PATH table or empty error
+skills.Run([--list]) or skills.Run([]) -> one display path per unique …/SKILL.md + "N skills"
+# default ShortEnv; --expand-env → TildeHome; no NAME/SOURCE header
 ```
 
 ## Preconditions
 
 - ConfigDir isolated.
+- DisplayEnv nil unless env-short leaves inject synthetic aliases.
 
 ## Steps
 

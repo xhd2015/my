@@ -4,15 +4,16 @@
 
 ```
 # isolated ConfigDir + skill fixtures on disk
-Caller -> skills.Run(args, Options{ConfigDir, Stdout, Stderr}) -> skills.json + stdout/stderr
+Caller -> skills.Run(args, Options{ConfigDir, Stdout, Stderr, DisplayEnv}) -> skills.json + stdout/stderr
 ```
 
 ## Preconditions
 
 - Isolated absolute `ConfigDir` under `t.TempDir()` (never real `~/.config/my`).
-- No process environment mutation (`MY_CONFIG_DIR` not set via env).
+- No process environment mutation (`MY_CONFIG_DIR` / `t.Setenv` not used).
+- `DisplayEnv` injected on Options for env-short leaves; never mutates process env.
 - Cwd is undetermined; all paths absolute.
-- Product package: `github.com/xhd2015/my/internal/skills` (missing package = classic RED compile failure).
+- Product package: `github.com/xhd2015/my/internal/skills`. `Options.DisplayEnv` is classic compile-RED until implementer adds it.
 
 ## Steps
 

@@ -7,8 +7,8 @@ import (
 	"strings"
 )
 
-func runShow(stdout, stderr io.Writer, f *File, name string, headerOnly bool) int {
-	skillDir, skillMD, errMsg, ambiguous := resolveName(name, f, stderr)
+func runShow(stdout, stderr io.Writer, f *File, name string, headerOnly bool, disp pathDisplay) int {
+	skillDir, skillMD, errMsg, ambiguous := resolveName(name, f, stderr, disp)
 	if errMsg != "" {
 		fmt.Fprintln(stderr, errMsg)
 		for _, c := range ambiguous {
@@ -24,7 +24,7 @@ func runShow(stdout, stderr io.Writer, f *File, name string, headerOnly bool) in
 		return 1
 	}
 	content := string(data)
-	shown := displayPath(skillMD)
+	shown := disp.format(skillMD)
 
 	if headerOnly {
 		fm, ok := extractFrontmatter(content)

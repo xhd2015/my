@@ -1,9 +1,8 @@
 ## Expected
 
 - Exit 0.
-- Stdout lists skill-a and skill-b (same as multi-root `--list`).
-- SOURCE column shows `dir`.
-- Paths reference skill directories under the roots.
+- Stdout lists skill-a and skill-b skill-file paths (same as multi-root `--list`).
+- No NAME/SOURCE table header.
 - Does not print Usage/help.
 
 ## Side Effects
@@ -39,18 +38,16 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if strings.Contains(strings.ToLower(out), "usage:") {
 		t.Fatalf("bare skills printed help, want list:\n%s", out)
 	}
+	assertListPathsOnly(t, out)
 	for _, name := range []string{"skill-a", "skill-b"} {
 		if !strings.Contains(out, name) {
 			t.Fatalf("stdout missing %q:\n%s", name, out)
 		}
 	}
-	if !strings.Contains(out, "dir") {
-		t.Fatalf("stdout missing SOURCE dir:\n%s", out)
-	}
 	skillA := filepath.Join(req.SkillRootA, "skill-a")
-	if !strings.Contains(out, displayPath(skillA)) &&
-		!strings.Contains(out, displayPath(req.SkillRootA)) {
-		t.Fatalf("stdout missing skill display path under root A:\n%s", out)
+	wantMD := displayPath(skillMD(skillA))
+	if !strings.Contains(out, wantMD) {
+		t.Fatalf("stdout missing skill file display path %q:\n%s", wantMD, out)
 	}
 }
 

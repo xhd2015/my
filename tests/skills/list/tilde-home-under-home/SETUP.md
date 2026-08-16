@@ -1,10 +1,10 @@
 # Scenario
 
-**Feature**: list PATH column uses `pathfmt.TildeHome` for skill dirs under user home
+**Feature**: list PATH column shows `TildeHome` of skill **file** under user home
 
 ```
-skill root under $HOME -> --list PATH shows ~/… not absolute home prefix
-skills.json still stores absolute path
+skill root under $HOME -> --list PATH shows ~/…/home-skill/SKILL.md
+skills.json still stores absolute root path
 ```
 
 ## Preconditions
@@ -12,6 +12,7 @@ skills.json still stores absolute path
 - Skill root and skill directory live **under real user home** (not only `t.TempDir()`, which is often outside home so TildeHome is identity).
 - ConfigDir stays isolated under `t.TempDir()` (parent SETUP).
 - No process env mutation / chdir.
+- DisplayEnv left nil (production ShortEnv); under-home fixtures without matching env aliases fall back to tilde form.
 
 ## Steps
 

@@ -10,10 +10,10 @@ import (
 
 // discoveredSkill is one skill found under a registered root.
 type discoveredSkill struct {
-	Name     string // directory basename
-	Path     string // absolute skill directory
-	FMName   string // frontmatter name: if present
-	SkillMD  string // absolute path to SKILL.md
+	Name    string // directory basename
+	Path    string // absolute skill directory
+	FMName  string // frontmatter name: if present
+	SkillMD string // absolute path to SKILL.md
 }
 
 // discoverUnderRoot lists immediate children that contain SKILL.md.
@@ -148,7 +148,7 @@ func skillMDValid(skillDir string) (skillMD string, ok bool) {
 // 2. Scan: exact basename, exact frontmatter name, unique basename prefix
 func resolveName(name string, f *File, stderr interface {
 	Write([]byte) (int, error)
-}) (skillDir string, skillMD string, errMsg string, ambiguous []string) {
+}, disp pathDisplay) (skillDir string, skillMD string, errMsg string, ambiguous []string) {
 	// 1. Exact points key
 	if pe, ok := f.Points[name]; ok {
 		md, valid := skillMDValid(pe.Path)
@@ -175,7 +175,7 @@ func resolveName(name string, f *File, stderr interface {
 	if len(exactBase) > 1 {
 		cands := make([]string, len(exactBase))
 		for i, s := range exactBase {
-			cands[i] = s.Name + " (" + displayPath(s.Path) + ")"
+			cands[i] = s.Name + " (" + disp.format(s.Path) + ")"
 		}
 		return "", "", "error: ambiguous skill name: " + name, cands
 	}
@@ -193,7 +193,7 @@ func resolveName(name string, f *File, stderr interface {
 	if len(exactFM) > 1 {
 		cands := make([]string, len(exactFM))
 		for i, s := range exactFM {
-			cands[i] = s.Name + " (" + displayPath(s.Path) + ")"
+			cands[i] = s.Name + " (" + disp.format(s.Path) + ")"
 		}
 		return "", "", "error: ambiguous skill name: " + name, cands
 	}

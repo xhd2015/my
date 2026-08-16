@@ -3,7 +3,7 @@
 **Feature**: multi-root discovery lists skills from all roots
 
 ```
-two roots with skills -> list shows both basenames SOURCE=dir
+two roots with skills -> list shows both …/SKILL.md paths
 ```
 
 ## Preconditions

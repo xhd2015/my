@@ -4,7 +4,7 @@
 
 ```
 default: display path blank body; --header: display path blank frontmatter only
-# display path = pathfmt.TildeHome(SKILL.md abs)
+# display path = ShortEnv(SKILL.md) unless --expand-env → TildeHome
 ```
 
 ## Preconditions

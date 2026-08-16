@@ -10,10 +10,18 @@ import (
 
 // Options configures an in-process skills.Run invocation.
 // When ConfigDir is set, it is used exclusively (no env/chdir for isolation).
+// DisplayEnv: nil → ShortEnv(os.Environ); non-nil (including empty) → ShortEnvFrom.
 type Options struct {
-	ConfigDir string
-	Stdout    io.Writer // default os.Stdout if nil
-	Stderr    io.Writer // default os.Stderr if nil
+	ConfigDir  string
+	Stdout     io.Writer // default os.Stdout if nil
+	Stderr     io.Writer // default os.Stderr if nil
+	DisplayEnv []string  // injectable KEY=value for path display; nil uses process environ
+
+	// --fzf injectors (nil = production).
+	StdinIsTTY  *bool
+	StdoutIsTTY *bool
+	LookPath    func(name string) (string, error)
+	RunFZF      func(bin string, lines []string) (selected string, code int, err error)
 }
 
 // Run executes `my skills` with args (tokens after the "skills" subcommand).
@@ -49,6 +57,8 @@ func Run(args []string, opts Options) int {
 		pointTo   string
 		pointSet  bool
 		unpoint   bool
+		expandEnv bool
+		fzf       bool
 	)
 
 	i := 0
@@ -108,6 +118,13 @@ func Run(args []string, opts Options) int {
 		case a == "--header":
 			header = true
 			i++
+		case a == "--expand-env":
+			// Global display option; valid with --list, --list-dirs, <name>, --header, --fzf.
+			expandEnv = true
+			i++
+		case a == "--fzf":
+			fzf = true
+			i++
 		case a == "--point-to":
 			pointSet = true
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
@@ -151,6 +168,7 @@ func Run(args []string, opts Options) int {
 	}
 
 	// Root flags exclusive with each other and with skill name
+	// (--expand-env is a global display option, not a root action flag)
 	rootCount := 0
 	if list {
 		rootCount++
@@ -175,6 +193,22 @@ func Run(args []string, opts Options) int {
 	if rootCount > 0 && (header || pointSet || unpoint) {
 		fmt.Fprintln(stderr, "error: skill options cannot be combined with root flags")
 		return 1
+	}
+
+	// --fzf is list + picker; allowed with --list and --expand-env only.
+	if fzf {
+		if listDirs || addDirSet || removeSet {
+			fmt.Fprintln(stderr, "error: --fzf cannot be combined with --list-dirs, --add-dir, or --remove-dir")
+			return 1
+		}
+		if name != "" {
+			fmt.Fprintln(stderr, "error: --fzf cannot be combined with a skill name")
+			return 1
+		}
+		if header || pointSet || unpoint {
+			fmt.Fprintln(stderr, "error: --fzf cannot be combined with --header, --point-to, or --unpoint")
+			return 1
+		}
 	}
 
 	// name-level exclusivity
@@ -203,24 +237,28 @@ func Run(args []string, opts Options) int {
 		return 1
 	}
 
+	disp := newPathDisplay(expandEnv, opts.DisplayEnv)
+
 	switch {
+	case fzf:
+		return runListFZF(stdout, stderr, f, disp, opts)
 	case list:
-		return runList(stdout, stderr, f)
+		return runList(stdout, stderr, f, disp)
 	case listDirs:
-		return runListDirs(stdout, f)
+		return runListDirs(stdout, f, disp)
 	case addDirSet:
-		return runAddDir(stdout, stderr, configDir, f, addDir, note, noteSet)
+		return runAddDir(stdout, stderr, configDir, f, addDir, note, noteSet, disp)
 	case removeSet:
-		return runRemoveDir(stdout, stderr, configDir, f, removeDir)
+		return runRemoveDir(stdout, stderr, configDir, f, removeDir, disp)
 	case pointSet:
-		return runPointTo(stdout, stderr, configDir, f, name, pointTo)
+		return runPointTo(stdout, stderr, configDir, f, name, pointTo, disp)
 	case unpoint:
 		return runUnpoint(stdout, stderr, configDir, f, name)
 	case name != "":
-		return runShow(stdout, stderr, f, name, header)
+		return runShow(stdout, stderr, f, name, header, disp)
 	default:
 		// No root flags and no skill name: default action is list (same as --list).
-		return runList(stdout, stderr, f)
+		return runList(stdout, stderr, f, disp)
 	}
 }
 
@@ -233,7 +271,7 @@ func wantsHelp(args []string) bool {
 	return false
 }
 
-func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note string, noteSet bool) int {
+func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note string, noteSet bool, disp pathDisplay) int {
 	abs, err := resolvePath(dir)
 	if err != nil {
 		fmt.Fprintf(stderr, "error: %v\n", err)
@@ -242,14 +280,14 @@ func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note st
 	info, err := os.Stat(abs)
 	if err != nil {
 		if os.IsNotExist(err) {
-			fmt.Fprintf(stderr, "error: path not found: %s\n", displayPath(abs))
+			fmt.Fprintf(stderr, "error: path not found: %s\n", disp.format(abs))
 			return 1
 		}
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
 	if !info.IsDir() {
-		fmt.Fprintf(stderr, "error: path is not a directory: %s\n", displayPath(abs))
+		fmt.Fprintf(stderr, "error: path is not a directory: %s\n", disp.format(abs))
 		return 1
 	}
 
@@ -262,7 +300,7 @@ func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note st
 					return 1
 				}
 			}
-			fmt.Fprintf(stderr, "warning: skill dir already registered: %s\n", displayPath(abs))
+			fmt.Fprintf(stderr, "warning: skill dir already registered: %s\n", disp.format(abs))
 			return 0
 		}
 	}
@@ -276,11 +314,11 @@ func runAddDir(stdout, stderr io.Writer, configDir string, f *File, dir, note st
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "added skill dir: %s\n", displayPath(abs))
+	fmt.Fprintf(stdout, "added skill dir: %s\n", disp.format(abs))
 	return 0
 }
 
-func runRemoveDir(stdout, stderr io.Writer, configDir string, f *File, dir string) int {
+func runRemoveDir(stdout, stderr io.Writer, configDir string, f *File, dir string, disp pathDisplay) int {
 	abs, err := resolvePath(dir)
 	if err != nil {
 		fmt.Fprintf(stderr, "error: %v\n", err)
@@ -294,7 +332,7 @@ func runRemoveDir(stdout, stderr io.Writer, configDir string, f *File, dir strin
 		}
 	}
 	if idx < 0 {
-		fmt.Fprintf(stderr, "error: skill dir not registered: %s\n", displayPath(abs))
+		fmt.Fprintf(stderr, "error: skill dir not registered: %s\n", disp.format(abs))
 		return 1
 	}
 	f.SkillDirs = append(f.SkillDirs[:idx], f.SkillDirs[idx+1:]...)
@@ -302,6 +340,6 @@ func runRemoveDir(stdout, stderr io.Writer, configDir string, f *File, dir strin
 		fmt.Fprintf(stderr, "error: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(stdout, "removed skill dir: %s\n", displayPath(abs))
+	fmt.Fprintf(stdout, "removed skill dir: %s\n", disp.format(abs))
 	return 0
 }

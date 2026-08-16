@@ -2,6 +2,7 @@
 
 - Exit code 0.
 - Usage text present (mentions skills or list/add-dir).
+- Usage mentions `--expand-env`.
 
 ## Side Effects
 
@@ -35,6 +36,12 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	out := strings.ToLower(resp.Stdout + resp.Stderr)
 	if !strings.Contains(out, "list") && !strings.Contains(out, "skill") {
 		t.Fatalf("usage too empty:\n%s", resp.Stdout)
+	}
+	if !strings.Contains(out, "--expand-env") {
+		t.Fatalf("usage missing --expand-env:\n%s", resp.Stdout)
+	}
+	if !strings.Contains(out, "--fzf") {
+		t.Fatalf("usage missing --fzf:\n%s", resp.Stdout)
 	}
 }
 

@@ -1,7 +1,7 @@
 ## Expected
 
 - Exit 0 (points alone suffice — not the empty error).
-- Stdout lists external name with SOURCE point and path.
+- Stdout lists the pointed skill **file** display path (no SOURCE column).
 
 ## Side Effects
 
@@ -31,14 +31,10 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if resp.ExitCode != 0 {
 		t.Fatalf("exit = %d want 0 stderr=%q stdout=%q", resp.ExitCode, resp.Stderr, resp.Stdout)
 	}
-	if !strings.Contains(resp.Stdout, req.SkillName) {
-		t.Fatalf("missing point name:\n%s", resp.Stdout)
-	}
-	if !strings.Contains(resp.Stdout, displayPath(req.SkillDir)) {
-		t.Fatalf("missing skill display path %q:\n%s", displayPath(req.SkillDir), resp.Stdout)
-	}
-	if !strings.Contains(resp.Stdout, "point") {
-		t.Fatalf("missing SOURCE point:\n%s", resp.Stdout)
+	assertListPathsOnly(t, resp.Stdout)
+	wantMD := displayPath(skillMD(req.SkillDir))
+	if !strings.Contains(resp.Stdout, wantMD) {
+		t.Fatalf("missing skill file display path %q:\n%s", wantMD, resp.Stdout)
 	}
 }
 

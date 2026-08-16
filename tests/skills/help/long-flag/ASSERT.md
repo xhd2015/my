@@ -1,7 +1,7 @@
 ## Expected
 
 - Exit code 0.
-- Stdout usage mentions `--list`, `--add-dir`, and `--point-to` (or equivalent flag names).
+- Stdout usage mentions `--list`, `--add-dir`, `--point-to`, `--expand-env`, and `--fzf`.
 
 ## Side Effects
 
@@ -33,7 +33,7 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 		t.Fatalf("exit = %d, want 0\nstdout=%q\nstderr=%q", resp.ExitCode, resp.Stdout, resp.Stderr)
 	}
 	out := strings.ToLower(resp.Stdout + "\n" + resp.Stderr)
-	for _, needle := range []string{"--list", "--add-dir", "--point-to"} {
+	for _, needle := range []string{"--list", "--add-dir", "--point-to", "--expand-env", "--fzf"} {
 		if !strings.Contains(out, needle) {
 			t.Fatalf("usage missing %q:\n%s", needle, resp.Stdout)
 		}

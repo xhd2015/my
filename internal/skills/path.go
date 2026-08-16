@@ -8,10 +8,27 @@ import (
 	"github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt"
 )
 
-// displayPath returns the human-facing form of a path for CLI stdout/stderr.
+// pathDisplay formats human-facing paths for CLI stdout/stderr.
 // Config storage and filesystem operations keep absolute paths.
-func displayPath(p string) string {
-	return pathfmt.TildeHome(p)
+type pathDisplay struct {
+	expandEnv bool
+	env       []string // nil → ShortEnv(os.Environ); non-nil → ShortEnvFrom
+}
+
+func newPathDisplay(expandEnv bool, displayEnv []string) pathDisplay {
+	return pathDisplay{expandEnv: expandEnv, env: displayEnv}
+}
+
+// format returns the human-facing form of path p.
+// --expand-env → TildeHome; else DisplayEnv != nil → ShortEnvFrom; else ShortEnv.
+func (d pathDisplay) format(p string) string {
+	if d.expandEnv {
+		return pathfmt.TildeHome(p)
+	}
+	if d.env != nil {
+		return pathfmt.ShortEnvFrom(p, d.env)
+	}
+	return pathfmt.ShortEnv(p)
 }
 
 // resolvePath expands ~ and returns an absolute path.

@@ -1,8 +1,8 @@
 ## Expected
 
 - Exit 0.
-- Stdout lists `home-skill` with SOURCE `dir`.
-- PATH column contains `pathfmt.TildeHome(skillDir)` (`~/…` form).
+- Stdout lists `pathfmt.TildeHome(join(skillDir, "SKILL.md"))` (`~/…/SKILL.md`).
+- No NAME/SOURCE table header.
 - Display path token does **not** start with the absolute home prefix.
 - `skills.json` still stores the absolute skill root path.
 
@@ -35,28 +35,27 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	if resp.ExitCode != 0 {
 		t.Fatalf("exit=%d stderr=%q", resp.ExitCode, resp.Stderr)
 	}
-	if !strings.Contains(resp.Stdout, req.SkillName) {
-		t.Fatalf("stdout missing name %q:\n%s", req.SkillName, resp.Stdout)
-	}
-	if !strings.Contains(resp.Stdout, "dir") {
-		t.Fatalf("stdout missing SOURCE dir:\n%s", resp.Stdout)
-	}
+	assertListPathsOnly(t, resp.Stdout)
 
-	wantDisp := displayPath(req.SkillDir)
+	wantDisp := displayPath(skillMD(req.SkillDir))
 	if !strings.HasPrefix(wantDisp, "~") {
-		t.Fatalf("fixture not under home: displayPath(%q)=%q", req.SkillDir, wantDisp)
+		t.Fatalf("fixture not under home: displayPath(%q)=%q", skillMD(req.SkillDir), wantDisp)
+	}
+	if !strings.Contains(wantDisp, "SKILL.md") {
+		t.Fatalf("PATH must be skill file, got %q", wantDisp)
 	}
 	if !strings.Contains(resp.Stdout, wantDisp) {
-		t.Fatalf("stdout missing tilde display path %q:\n%s", wantDisp, resp.Stdout)
+		t.Fatalf("stdout missing tilde skill-file display path %q:\n%s", wantDisp, resp.Stdout)
 	}
 
 	home, err := os.UserHomeDir()
 	if err != nil {
 		t.Fatal(err)
 	}
-	// PATH display must not emit the absolute home-prefixed skill dir.
-	if strings.Contains(resp.Stdout, req.SkillDir) {
-		t.Fatalf("stdout still has absolute under-home skill path %q (want %q):\n%s", req.SkillDir, wantDisp, resp.Stdout)
+	// PATH display must not emit the absolute home-prefixed skill file path.
+	absMD := skillMD(req.SkillDir)
+	if strings.Contains(resp.Stdout, absMD) {
+		t.Fatalf("stdout still has absolute under-home skill file %q (want %q):\n%s", absMD, wantDisp, resp.Stdout)
 	}
 	if strings.HasPrefix(wantDisp, home) {
 		t.Fatalf("displayPath must not start with home %q: %q", home, wantDisp)

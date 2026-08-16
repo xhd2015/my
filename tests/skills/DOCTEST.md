@@ -1,8 +1,8 @@
 # `my skills` — Doc-Style Test Tree
 
 L2 in-process tests for skill directory registry and resolve/show/point operations.
-Harness calls `github.com/xhd2015/my/internal/skills.Run` with injectable `ConfigDir`
-and stdout/stderr writers. No process env mutation, no binary build, no cwd changes.
+Harness calls `github.com/xhd2015/my/internal/skills.Run` with injectable `ConfigDir`,
+writers, and `DisplayEnv`. No process env mutation, no binary build, no cwd changes.
 
 ## Version
 
@@ -17,16 +17,25 @@ and stdout/stderr writers. No process env mutation, no binary build, no cwd chan
 - **Config store** — `$ConfigDir/skills.json` (JSON indent 2 + trailing newline): `skill_dirs[]` and `points{}`.
 - **Skill root** — absolute directory registered in `skill_dirs`; immediate children that contain `SKILL.md` are skills.
 - **Skill directory** — a directory with readable `SKILL.md` (body + optional YAML frontmatter).
+- **Skill file** — `filepath.Join(skillDir, "SKILL.md")`; list PATH and show first line display this file path.
 - **Point map** — `points[name]` maps a stable name to an absolute skill directory path (config-only; no FS install).
-- **Display path** — human-facing path string in stdout/stderr, produced by `pathfmt.TildeHome` (home → `~` only; **not** cwd-relative `pathfmt.Short`). Config/FS paths stay absolute.
+- **Display path** — human-facing path in stdout/stderr:
+  - default: `pathfmt.ShortEnv` / `ShortEnvFrom` (env `$VAR` prefixes, else tilde/abs; **not** cwd-relative `Short`)
+  - `--expand-env`: `pathfmt.TildeHome` only (`~/…` / abs; no `$VAR`)
+  - Config/FS paths stay absolute.
+- **DisplayEnv** — injectable `Options.DisplayEnv []string` (`KEY=value`):
+  - `nil` → production `ShortEnv` (`os.Environ`)
+  - non-nil (including empty) → `ShortEnvFrom(path, DisplayEnv)`
 
 **Behaviors**
 
-- **add-dir / remove-dir / list-dirs** — manage registered skill roots in config; human messages embed display paths; stored paths stay absolute.
-- **list** — scan roots + points; columns NAME, SOURCE (`dir`|`point`), PATH (display path); warn on missing roots with display path. Bare `my skills` (no args) is the same as `--list`.
-- **show `<name>`** — resolve (points exact → basename / frontmatter name / unique prefix); print `SKILL.md` **display** path + body (or `--header` frontmatter only).
-- **point-to / unpoint** — config association only; never create/copy/symlink under TO-DIR; do not print skill body when pointing; messages use display paths.
-- **help** — `-h` / `--help` usage only (not bare); root flags mutually exclusive with each other and with skill name.
+- **add-dir / remove-dir / list-dirs** — manage registered skill roots; human messages embed display paths; stored paths stay absolute. `--list-dirs` PATH stays the **root directory** (not SKILL.md).
+- **list** — scan roots + points; print one display path per unique skill file (`dir/SKILL.md`; points: join pointed dir + SKILL.md). No NAME/SOURCE header. Dedup same absolute path. Footer `N skills`. Warn on missing roots with display path. Bare `my skills` (no args) = `--list`.
+- **show `<name>`** — resolve; print `SKILL.md` **display** path + body (or `--header` frontmatter only). First line is always the skill file display path.
+- **`--expand-env`** — global display flag: force `TildeHome` for all display paths. Valid with `--list`, `--list-dirs`, `<name>`, `--header`, `--fzf`. Not mutually exclusive with those flags.
+- **`--fzf`** — list + interactive picker. Requires process stdin and stdout TTYs and `fzf` on PATH. Feeds shortened paths (no `N skills` footer). Prints the selected **absolute** path. Allowed with `--list` and `--expand-env`. Cancel → exit 130, empty stdout.
+- **point-to / unpoint** — config association only; messages use display paths for dirs.
+- **help** — `-h` / `--help` usage (includes `--expand-env`, `--fzf`); root action flags mutually exclusive with each other and with skill name.
 
 ## How to Run
 
@@ -35,30 +44,40 @@ doctest vet ./tests/skills
 doctest test -v ./tests/skills
 ```
 
-All leaves are unlabeled L2 in-process. Phase 2 expects **RED** until product wraps human-facing
-paths with `pathfmt.TildeHome` and go.mod requires+replaces `github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt`.
-
-Layer: **L2 only** — no `go build` of `cmd/my`, no `t.Setenv` / `os.Setenv` / `t.Chdir`.
+All leaves are unlabeled L2 in-process. **Phase 3 classic TDD:** suite is **compile-RED** until
+`skills.Options.DisplayEnv` exists (root `Run` assigns it). After that field lands, behavioral
+RED remains for list PATH=`…/SKILL.md`, default `ShortEnv`, and `--expand-env` until product
+implements those. Layer: **L2 only** — no `go build` of `cmd/my`, no `t.Setenv` / `os.Setenv` / `t.Chdir`.
 
 ## Decision Tree
 
 ```
 operation (most-significant split)
 ├── help/
-│   ├── long-flag
-│   └── short-flag
+│   ├── long-flag                    (+ --expand-env, --fzf in usage)
+│   └── short-flag                   (+ --expand-env, --fzf in usage)
 ├── list-dirs/
 │   ├── empty
-│   └── populated
+│   └── populated                    (PATH = root dir display)
 ├── list/
 │   ├── empty-error
 │   ├── bare-empty-error
-│   ├── multi-root-discovery
+│   ├── multi-root-discovery         (PATH = …/SKILL.md)
 │   ├── bare-no-args
 │   ├── missing-root-warns
-│   ├── with-points-source
+│   ├── with-points-source           (same path dir+point → one line)
 │   ├── point-outside-roots
-│   └── tilde-home-under-home
+│   ├── tilde-home-under-home
+│   ├── env-short-skill-md           [new] $X/…/SKILL.md
+│   ├── expand-env-tilde             [new] --expand-env → no $X
+│   └── fzf/
+│       ├── stdin-not-tty
+│       ├── stdout-not-tty
+│       ├── fzf-missing
+│       ├── select-short-path
+│       ├── expand-env-select-abs
+│       ├── cancel
+│       └── empty-registry
 ├── add-dir/
 │   ├── success/
 │   │   ├── new-without-note
@@ -86,7 +105,9 @@ operation (most-significant split)
 │       ├── body-path-and-content
 │       ├── header-with-frontmatter
 │       ├── header-without-frontmatter
-│       └── tilde-home-first-line
+│       ├── tilde-home-first-line
+│       ├── env-short-first-line     [new]
+│       └── expand-env-first-line    [new]
 ├── point-to/
 │   ├── new-association
 │   ├── already-same-path
@@ -104,7 +125,9 @@ operation (most-significant split)
     ├── list-and-list-dirs
     ├── add-dir-missing-arg
     ├── remove-dir-missing-arg
-    └── point-to-and-unpoint
+    ├── point-to-and-unpoint
+    ├── fzf-with-name
+    └── fzf-with-list-dirs
 ```
 
 ## Test Leaf Index
@@ -123,6 +146,15 @@ operation (most-significant split)
 | list with points source | `list/with-points-source` |
 | list point outside roots | `list/point-outside-roots` |
 | list tilde-home under home | `list/tilde-home-under-home` |
+| list env-short skill md | `list/env-short-skill-md` |
+| list expand-env tilde | `list/expand-env-tilde` |
+| list fzf stdin not tty | `list/fzf/stdin-not-tty` |
+| list fzf stdout not tty | `list/fzf/stdout-not-tty` |
+| list fzf missing | `list/fzf/fzf-missing` |
+| list fzf select | `list/fzf/select-short-path` |
+| list fzf expand-env select | `list/fzf/expand-env-select-abs` |
+| list fzf cancel | `list/fzf/cancel` |
+| list fzf empty registry | `list/fzf/empty-registry` |
 | add-dir new no note | `add-dir/success/new-without-note` |
 | add-dir new with note | `add-dir/success/new-with-note` |
 | add-dir missing path | `add-dir/invalid-path/missing` |
@@ -143,6 +175,8 @@ operation (most-significant split)
 | show header with frontmatter | `show/format/header-with-frontmatter` |
 | show header without frontmatter | `show/format/header-without-frontmatter` |
 | show tilde-home first line | `show/format/tilde-home-first-line` |
+| show env-short first line | `show/format/env-short-first-line` |
+| show expand-env first line | `show/format/expand-env-first-line` |
 | point-to new | `point-to/new-association` |
 | point-to already same | `point-to/already-same-path` |
 | point-to rebind | `point-to/rebind-other-path` |
@@ -158,6 +192,8 @@ operation (most-significant split)
 | mutex add-dir no arg | `mutual-exclusion/add-dir-missing-arg` |
 | mutex remove-dir no arg | `mutual-exclusion/remove-dir-missing-arg` |
 | mutex point-to+unpoint | `mutual-exclusion/point-to-and-unpoint` |
+| mutex fzf+name | `mutual-exclusion/fzf-with-name` |
+| mutex fzf+list-dirs | `mutual-exclusion/fzf-with-list-dirs` |
 
 ```go
 import (
@@ -166,6 +202,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"testing"
 	"time"
 
@@ -175,13 +212,18 @@ import (
 )
 
 // Request configures one in-process `skills.Run` invocation.
-// ConfigDir is injected via Options — never process env or chdir.
+// ConfigDir / DisplayEnv are injected via Options — never process env or chdir.
 type Request struct {
 	ConfigDir string
 	Args      []string
 
+	// DisplayEnv is passed to skills.Options.DisplayEnv.
+	// nil → product uses ShortEnv (os.Environ); non-nil (incl. empty) → ShortEnvFrom.
+	// Env-short leaves set synthetic KEY=value prefixes (e.g. X=<abs>).
+	DisplayEnv []string
+
 	// SecondArgs, when non-nil, runs a second skills.Run after the first
-	// (same ConfigDir). Response reflects the second invocation.
+	// (same ConfigDir + DisplayEnv). Response reflects the second invocation.
 	SecondArgs []string
 
 	// Fixture bookkeeping for asserts (absolute paths).
@@ -194,6 +236,17 @@ type Request struct {
 	Note       string
 	SnapshotOf string
 	PreListing []string
+
+	// EnvPrefix is the absolute path aliased as X=… in DisplayEnv for env-short leaves.
+	EnvPrefix string
+
+	// --fzf harness (L2; never spawn fzf). Empty TTY strings = production detect.
+	StdinTTY    string // "yes" | "no" | ""
+	StdoutTTY   string
+	FzfHarness  bool   // inject LookPath + RunFZF
+	FzfMissing  bool   // LookPath("fzf") fails
+	FzfSelect   string // display line RunFZF returns
+	FzfCode     int    // RunFZF exit code (0 default)
 }
 
 // Response captures library exit code, writers, and post-run config/FS state.
@@ -209,6 +262,9 @@ type Response struct {
 	FirstStdout   string
 	FirstStderr   string
 	FirstExitCode int
+
+	FzfBin   string
+	FzfLines []string
 }
 
 // skillsFile is the on-disk registry shape (subset used by tests).
@@ -228,13 +284,45 @@ type pointEntry struct {
 	AddedAt string `json:"added_at"`
 }
 
-func runOnce(configDir string, args []string) (stdout, stderr string, code int) {
+func ttyFlag(s string) *bool {
+	switch s {
+	case "yes":
+		t := true
+		return &t
+	case "no":
+		t := false
+		return &t
+	default:
+		return nil
+	}
+}
+
+func runOnce(req *Request, resp *Response, args []string) (stdout, stderr string, code int) {
 	var outB, errB bytes.Buffer
-	code = skills.Run(args, skills.Options{
-		ConfigDir: configDir,
-		Stdout:    &outB,
-		Stderr:    &errB,
-	})
+	opts := skills.Options{
+		ConfigDir:  req.ConfigDir,
+		Stdout:     &outB,
+		Stderr:     &errB,
+		DisplayEnv: req.DisplayEnv,
+		StdinIsTTY:  ttyFlag(req.StdinTTY),
+		StdoutIsTTY: ttyFlag(req.StdoutTTY),
+	}
+	if req.FzfHarness || req.FzfMissing || req.FzfSelect != "" || req.FzfCode != 0 {
+		opts.LookPath = func(name string) (string, error) {
+			if name != "fzf" || req.FzfMissing {
+				return "", os.ErrNotExist
+			}
+			return "/injected/fzf", nil
+		}
+		opts.RunFZF = func(bin string, lines []string) (string, int, error) {
+			if resp != nil {
+				resp.FzfBin = bin
+				resp.FzfLines = append([]string(nil), lines...)
+			}
+			return req.FzfSelect, req.FzfCode, nil
+		}
+	}
+	code = skills.Run(args, opts)
 	return outB.String(), errB.String(), code
 }
 
@@ -245,18 +333,17 @@ func Run(t *testing.T, d *session.Doctest, req *Request) (*Response, error) {
 		return nil, errString("ConfigDir is required")
 	}
 
-	stdout, stderr, code := runOnce(req.ConfigDir, req.Args)
-	resp := &Response{
-		Stdout:   stdout,
-		Stderr:   stderr,
-		ExitCode: code,
-	}
+	resp := &Response{}
+	stdout, stderr, code := runOnce(req, resp, req.Args)
+	resp.Stdout = stdout
+	resp.Stderr = stderr
+	resp.ExitCode = code
 
 	if req.SecondArgs != nil {
 		resp.FirstStdout = stdout
 		resp.FirstStderr = stderr
 		resp.FirstExitCode = code
-		stdout, stderr, code = runOnce(req.ConfigDir, req.SecondArgs)
+		stdout, stderr, code = runOnce(req, resp, req.SecondArgs)
 		resp.Stdout = stdout
 		resp.Stderr = stderr
 		resp.ExitCode = code
@@ -368,13 +455,37 @@ func mustAbs(path string) string {
 	return abs
 }
 
-// displayPath is the expected human-facing form for path embeds in skills CLI
-// stdout/stderr. Config storage and FS checks stay absolute.
-// Prefer this helper (or pathfmt.TildeHome directly) over bare abs in display asserts.
-// Note: module must require+replace github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt
-// (implementer wires go.mod); compile RED until then is classic TDD.
+// displayPath is the expected human-facing form when --expand-env is on, or when
+// no env alias applies (ShortEnv falls back to TildeHome). Config/FS stay absolute.
+// Prefer this helper over bare abs in display asserts for tilde/abs forms.
 func displayPath(path string) string {
 	return pathfmt.TildeHome(path)
+}
+
+// displayPathFrom is the expected form under injectable DisplayEnv (non-nil),
+// matching product ShortEnvFrom(path, env). Used by env-short leaves.
+func displayPathFrom(path string, env []string) string {
+	return pathfmt.ShortEnvFrom(path, env)
+}
+
+// skillMD returns the absolute skill file path listed/shown by the CLI.
+func skillMD(skillDir string) string {
+	return filepath.Join(skillDir, "SKILL.md")
+}
+
+// assertListPathsOnly fails if list stdout still has the NAME/SOURCE table.
+func assertListPathsOnly(t *testing.T, stdout string) {
+	t.Helper()
+	if strings.Contains(stdout, "SOURCE") {
+		t.Fatalf("list must not print SOURCE:\n%s", stdout)
+	}
+	first := stdout
+	if i := strings.IndexByte(stdout, '\n'); i >= 0 {
+		first = stdout[:i]
+	}
+	if strings.HasPrefix(first, "NAME") {
+		t.Fatalf("list must not print NAME header:\n%s", stdout)
+	}
 }
 
 ```

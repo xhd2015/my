@@ -12,7 +12,8 @@ Manage skill directories and config-only name associations (points).
 With no options and no <name>, lists discovered skills and points (same as --list).
 
 Root flags (mutually exclusive with each other and with <name>):
-  --list                     List discovered skills and points (default when bare)
+  --list                     List skill SKILL.md paths (default when bare)
+  --fzf                      Interactive filter (requires tty + fzf); prints selected absolute path
   --list-dirs                List registered skill roots
   --add-dir <DIR>            Register a skill root directory
       --note <text>          Optional note for --add-dir
@@ -23,6 +24,9 @@ Skill operations:
   <name> --header            Show path + YAML frontmatter only
   <name> --point-to <TO-DIR> Point name to a skill directory (config only)
   <name> --unpoint           Remove a point association
+
+Display:
+  --expand-env               Show ~/… paths instead of $VAR prefixes
 
 Options:
   -h, --help                 Show this help
