@@ -3,7 +3,7 @@ module github.com/xhd2015/my
 go 1.25.10
 
 require (
-	github.com/xhd2015/dot-pkgs/go-pkgs v0.0.117
+	github.com/xhd2015/dot-pkgs/go-pkgs v0.0.126
 	github.com/xhd2015/less-flags v1.0.2
 	modernc.org/sqlite v1.53.0
 )
