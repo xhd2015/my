@@ -3,7 +3,7 @@
 **Feature**: long `--help` flag
 
 ```
-skills.Run([--help]) -> usage mentions --list, --add-dir, --point-to
+skills.Run([--help]) -> usage mentions --list, --add-dir, --point-to, --bash-integration
 ```
 
 ## Preconditions

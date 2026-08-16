@@ -1,8 +1,10 @@
 # `my skills` — Doc-Style Test Tree
 
-L2 in-process tests for skill directory registry and resolve/show/point operations.
-Harness calls `github.com/xhd2015/my/internal/skills.Run` with injectable `ConfigDir`,
-writers, and `DisplayEnv`. No process env mutation, no binary build, no cwd changes.
+L2 in-process tests for skill directory registry, resolve/show/point, and
+`--fzf --bash-integration` rc upsert. Harness calls
+`github.com/xhd2015/my/internal/skills.Run` with injectable `ConfigDir`,
+`HomeDir`, writers, and `DisplayEnv`. No process env mutation, no binary
+build, no cwd changes, no real `$HOME` / fzf / bash.
 
 ## Version
 
@@ -26,16 +28,19 @@ writers, and `DisplayEnv`. No process env mutation, no binary build, no cwd chan
 - **DisplayEnv** — injectable `Options.DisplayEnv []string` (`KEY=value`):
   - `nil` → production `ShortEnv` (`os.Environ`)
   - non-nil (including empty) → `ShortEnvFrom(path, DisplayEnv)`
+- **HomeDir** — injectable `$HOME` for bash rc resolve (`Options.HomeDir`; empty → `os.UserHomeDir`). Tests pass `t.TempDir()`, never the real home. Prefer `$HomeDir/.bash_profile` when that path is a file; else `$HomeDir/.bashrc` if that path is a file.
+- **Marked block** — `# >>> my skills fzf >>>` … `# <<< my skills fzf <<<` in the chosen rc. Body enables xterm modifyOtherKeys (`[>4;1m`) and binds Ctrl+; CSI sequences (`\e[27;5;59~`, `\e[59;5u`) to `my skills --fzf`; it does **not** bind `\C-;` (readline maps that to ESC). Inserts the selected raw absolute path at `READLINE_POINT`.
 
 **Behaviors**
 
 - **add-dir / remove-dir / list-dirs** — manage registered skill roots; human messages embed display paths; stored paths stay absolute. `--list-dirs` PATH stays the **root directory** (not SKILL.md).
 - **list** — scan roots + points; print one display path per unique skill file (`dir/SKILL.md`; points: join pointed dir + SKILL.md). No NAME/SOURCE header. Dedup same absolute path. Footer `N skills`. Warn on missing roots with display path. Bare `my skills` (no args) = `--list`.
 - **show `<name>`** — resolve; print `SKILL.md` **display** path + body (or `--header` frontmatter only). First line is always the skill file display path.
-- **`--expand-env`** — global display flag: force `TildeHome` for all display paths. Valid with `--list`, `--list-dirs`, `<name>`, `--header`, `--fzf`. Not mutually exclusive with those flags.
-- **`--fzf`** — list + interactive picker. Requires process stdin and stdout TTYs and `fzf` on PATH. Feeds shortened paths (no `N skills` footer). Prints the selected **absolute** path. Allowed with `--list` and `--expand-env`. Cancel → exit 130, empty stdout.
+- **`--expand-env`** — global display flag: force `TildeHome` for all display paths. Valid with `--list`, `--list-dirs`, `<name>`, `--header`, `--fzf`. Invalid with `--bash-integration`.
+- **`--fzf`** — list + interactive picker. Requires process **stdin** TTY and `fzf` on PATH. **Stdout TTY is not required.** Feeds shortened paths (no `N skills` footer). Prints the selected **absolute** path. Allowed with `--list` and `--expand-env`. Cancel → exit 130, empty stdout.
+- **`--bash-integration`** — only valid with `--fzf`. Does not launch the picker, does not require a TTY, does not read `skills.json`. `LookPath("fzf")` or the same missing error as `--fzf` (rc unchanged). Resolve rc under HomeDir or `error: no bash rc file found (expected ~/.bash_profile or ~/.bashrc)` (create nothing). Upsert Marked block: none → append after ensuring a trailing newline (`installed bash integration in <abs>` + `hint: source <abs>  # or open a new shell`); both markers + byte-identical region → no write (`bash integration already installed: <abs>`, no hint); both + different body → replace that span (`updated bash integration in <abs>` + same hint); only one marker → no write (`error: broken my skills fzf markers in <abs>`, exit 1). Without `--fzf`: `error: --bash-integration is only valid with --fzf`. Same `--fzf` mutex vs `--list-dirs` / `--add-dir` / `--remove-dir` / skill name / `--header` / `--point-to` / `--unpoint`.
 - **point-to / unpoint** — config association only; messages use display paths for dirs.
-- **help** — `-h` / `--help` usage (includes `--expand-env`, `--fzf`); root action flags mutually exclusive with each other and with skill name.
+- **help** — `-h` / `--help` usage (includes `--expand-env`, `--fzf`, `--bash-integration`); root action flags mutually exclusive with each other and with skill name.
 
 ## How to Run
 
@@ -44,18 +49,20 @@ doctest vet ./tests/skills
 doctest test -v ./tests/skills
 ```
 
-All leaves are unlabeled L2 in-process. **Phase 3 classic TDD:** suite is **compile-RED** until
-`skills.Options.DisplayEnv` exists (root `Run` assigns it). After that field lands, behavioral
-RED remains for list PATH=`…/SKILL.md`, default `ShortEnv`, and `--expand-env` until product
-implements those. Layer: **L2 only** — no `go build` of `cmd/my`, no `t.Setenv` / `os.Setenv` / `t.Chdir`.
+All leaves are unlabeled L2 in-process. **Classic TDD:** suite is **compile-RED** until
+`skills.Options.HomeDir` exists (root `runOnce` assigns `HomeDir: req.HomeDir`; empty →
+product `os.UserHomeDir`). After that field lands, behavioral RED remains for
+`--bash-integration` leaves, inverted `list/fzf/stdout-not-tty` (stdout TTY no longer
+required), help `--bash-integration` needles, and the new mutex leaf. Layer: **L2 only**
+— no `go build` of `cmd/my`, no `t.Setenv` / `os.Setenv` / `t.Chdir`, no real `$HOME`.
 
 ## Decision Tree
 
 ```
 operation (most-significant split)
 ├── help/
-│   ├── long-flag                    (+ --expand-env, --fzf in usage)
-│   └── short-flag                   (+ --expand-env, --fzf in usage)
+│   ├── long-flag                    (+ --expand-env, --fzf, --bash-integration in usage)
+│   └── short-flag                   (+ --expand-env, --fzf, --bash-integration in usage)
 ├── list-dirs/
 │   ├── empty
 │   └── populated                    (PATH = root dir display)
@@ -72,7 +79,7 @@ operation (most-significant split)
 │   ├── expand-env-tilde             [new] --expand-env → no $X
 │   └── fzf/
 │       ├── stdin-not-tty
-│       ├── stdout-not-tty
+│       ├── stdout-not-tty           (INVERT: picker proceeds; stdout TTY not required)
 │       ├── fzf-missing
 │       ├── select-short-path
 │       ├── expand-env-select-abs
@@ -120,6 +127,17 @@ operation (most-significant split)
 ├── unpoint/
 │   ├── exists
 │   └── missing
+├── bash-integration/
+│   ├── without-fzf-flag
+│   ├── expand-env-rejected
+│   ├── fzf-missing
+│   ├── neither-rc
+│   ├── falls-back-bashrc
+│   └── profile/                     (.bash_profile exists as a file)
+│       ├── install-no-markers       (also prefers profile over existing .bashrc)
+│       ├── already-installed        (SecondArgs; no hint)
+│       ├── update-stale-block
+│       └── broken-markers
 └── mutual-exclusion/
     ├── list-with-name
     ├── list-and-list-dirs
@@ -127,7 +145,8 @@ operation (most-significant split)
     ├── remove-dir-missing-arg
     ├── point-to-and-unpoint
     ├── fzf-with-name
-    └── fzf-with-list-dirs
+    ├── fzf-with-list-dirs
+    └── fzf-bash-integration-with-list-dirs
 ```
 
 ## Test Leaf Index
@@ -149,7 +168,7 @@ operation (most-significant split)
 | list env-short skill md | `list/env-short-skill-md` |
 | list expand-env tilde | `list/expand-env-tilde` |
 | list fzf stdin not tty | `list/fzf/stdin-not-tty` |
-| list fzf stdout not tty | `list/fzf/stdout-not-tty` |
+| list fzf stdout not tty (picker proceeds) | `list/fzf/stdout-not-tty` |
 | list fzf missing | `list/fzf/fzf-missing` |
 | list fzf select | `list/fzf/select-short-path` |
 | list fzf expand-env select | `list/fzf/expand-env-select-abs` |
@@ -194,6 +213,16 @@ operation (most-significant split)
 | mutex point-to+unpoint | `mutual-exclusion/point-to-and-unpoint` |
 | mutex fzf+name | `mutual-exclusion/fzf-with-name` |
 | mutex fzf+list-dirs | `mutual-exclusion/fzf-with-list-dirs` |
+| mutex fzf+bash-integration+list-dirs | `mutual-exclusion/fzf-bash-integration-with-list-dirs` |
+| bash-integration without --fzf | `bash-integration/without-fzf-flag` |
+| bash-integration + --expand-env | `bash-integration/expand-env-rejected` |
+| bash-integration fzf missing | `bash-integration/fzf-missing` |
+| bash-integration neither rc | `bash-integration/neither-rc` |
+| bash-integration fallback .bashrc | `bash-integration/falls-back-bashrc` |
+| bash-integration install + prefer profile | `bash-integration/profile/install-no-markers` |
+| bash-integration already installed | `bash-integration/profile/already-installed` |
+| bash-integration update stale | `bash-integration/profile/update-stale-block` |
+| bash-integration broken markers | `bash-integration/profile/broken-markers` |
 
 ```go
 import (
@@ -212,7 +241,7 @@ import (
 )
 
 // Request configures one in-process `skills.Run` invocation.
-// ConfigDir / DisplayEnv are injected via Options — never process env or chdir.
+// ConfigDir / DisplayEnv / HomeDir are injected via Options — never process env or chdir.
 type Request struct {
 	ConfigDir string
 	Args      []string
@@ -221,6 +250,22 @@ type Request struct {
 	// nil → product uses ShortEnv (os.Environ); non-nil (incl. empty) → ShortEnvFrom.
 	// Env-short leaves set synthetic KEY=value prefixes (e.g. X=<abs>).
 	DisplayEnv []string
+
+	// HomeDir is passed to skills.Options.HomeDir.
+	// Empty → product uses os.UserHomeDir. Compile-RED until Options.HomeDir exists
+	// (same seam as DisplayEnv when that field was added).
+	// Bash-integration leaves set a t.TempDir(); never the real home.
+	HomeDir string
+
+	// RcPath is the absolute bash rc file this leaf inspects.
+	// When set, Run snapshots bytes after each skills.Run into Response.
+	RcPath string
+
+	// OtherRcPath is a sibling rc (e.g. unused .bashrc) that must stay untouched.
+	OtherRcPath string
+
+	// PreRcBytes is an optional leaf snapshot of RcPath before Run.
+	PreRcBytes []byte
 
 	// SecondArgs, when non-nil, runs a second skills.Run after the first
 	// (same ConfigDir + DisplayEnv). Response reflects the second invocation.
@@ -265,6 +310,11 @@ type Response struct {
 
 	FzfBin   string
 	FzfLines []string
+
+	// RcBytes is RcPath contents after the final skills.Run (nil if unset/unreadable).
+	RcBytes []byte
+	// FirstRcBytes is RcPath contents after the first skills.Run when SecondArgs is set.
+	FirstRcBytes []byte
 }
 
 // skillsFile is the on-disk registry shape (subset used by tests).
@@ -301,6 +351,7 @@ func runOnce(req *Request, resp *Response, args []string) (stdout, stderr string
 	var outB, errB bytes.Buffer
 	opts := skills.Options{
 		ConfigDir:  req.ConfigDir,
+		HomeDir:    req.HomeDir, // compile-RED until skills.Options.HomeDir exists
 		Stdout:     &outB,
 		Stderr:     &errB,
 		DisplayEnv: req.DisplayEnv,
@@ -343,11 +394,13 @@ func Run(t *testing.T, d *session.Doctest, req *Request) (*Response, error) {
 		resp.FirstStdout = stdout
 		resp.FirstStderr = stderr
 		resp.FirstExitCode = code
+		resp.FirstRcBytes = readRcFile(req.RcPath)
 		stdout, stderr, code = runOnce(req, resp, req.SecondArgs)
 		resp.Stdout = stdout
 		resp.Stderr = stderr
 		resp.ExitCode = code
 	}
+	resp.RcBytes = readRcFile(req.RcPath)
 
 	jsonPath := filepath.Join(req.ConfigDir, "skills.json")
 	data, _ := os.ReadFile(jsonPath)
@@ -445,6 +498,17 @@ func listRelPaths(root string) []string {
 
 func nowRFC3339() string {
 	return time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC).Format(time.RFC3339)
+}
+
+func readRcFile(path string) []byte {
+	if path == "" {
+		return nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	return data
 }
 
 func mustAbs(path string) string {

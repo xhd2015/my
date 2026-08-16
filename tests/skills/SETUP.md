@@ -3,8 +3,8 @@
 **Feature**: `my skills` manages skill roots, discovery, resolve/show, and config-only points.
 
 ```
-# isolated ConfigDir + skill fixtures on disk
-Caller -> skills.Run(args, Options{ConfigDir, Stdout, Stderr, DisplayEnv}) -> skills.json + stdout/stderr
+# isolated ConfigDir + optional fake HomeDir; never process env / real $HOME
+Caller -> skills.Run(args, Options{ConfigDir, HomeDir, Stdout, Stderr, DisplayEnv, LookPath}) -> skills.json / bash rc + stdout/stderr
 ```
 
 ## Preconditions
@@ -12,8 +12,9 @@ Caller -> skills.Run(args, Options{ConfigDir, Stdout, Stderr, DisplayEnv}) -> sk
 - Isolated absolute `ConfigDir` under `t.TempDir()` (never real `~/.config/my`).
 - No process environment mutation (`MY_CONFIG_DIR` / `t.Setenv` not used).
 - `DisplayEnv` injected on Options for env-short leaves; never mutates process env.
+- `HomeDir` injected on Options for bash-integration leaves (`t.TempDir()`); empty elsewhere (product `UserHomeDir`). Compile-RED until `Options.HomeDir` exists.
 - Cwd is undetermined; all paths absolute.
-- Product package: `github.com/xhd2015/my/internal/skills`. `Options.DisplayEnv` is classic compile-RED until implementer adds it.
+- Product package: `github.com/xhd2015/my/internal/skills`.
 
 ## Steps
 

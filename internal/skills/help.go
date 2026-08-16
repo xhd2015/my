@@ -13,7 +13,8 @@ With no options and no <name>, lists discovered skills and points (same as --lis
 
 Root flags (mutually exclusive with each other and with <name>):
   --list                     List skill SKILL.md paths (default when bare)
-  --fzf                      Interactive filter (requires tty + fzf); prints selected absolute path
+  --fzf                      Interactive filter (requires stdin tty + fzf); prints selected absolute path
+      --bash-integration     Install bash Ctrl+; widget that runs my skills --fzf
   --list-dirs                List registered skill roots
   --add-dir <DIR>            Register a skill root directory
       --note <text>          Optional note for --add-dir

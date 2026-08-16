@@ -81,10 +81,6 @@ func runListFZF(stdout, stderr io.Writer, f *File, disp pathDisplay, opts Option
 		fmt.Fprintln(stderr, "error: --fzf requires a terminal (stdin is not a tty)")
 		return 1
 	}
-	if !ttyOr(opts.StdoutIsTTY, os.Stdout) {
-		fmt.Fprintln(stderr, "error: --fzf requires a terminal (stdout is not a tty)")
-		return 1
-	}
 
 	bin, err := lookPathOr(opts.LookPath, "fzf")
 	if err != nil || bin == "" {

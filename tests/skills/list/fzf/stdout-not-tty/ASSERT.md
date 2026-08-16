@@ -1,16 +1,17 @@
 ## Expected
 
-- Exit 1.
-- Stderr: `error: --fzf requires a terminal (stdout is not a tty)`.
-- RunFZF not invoked.
+- Exit 0 (stdout TTY is not required).
+- Stdout is the absolute skill file path (one line).
+- Stderr does not mention stdout-not-a-tty.
+- RunFZF is invoked (`FzfLines` non-empty).
 
 ## Errors
 
-- Fatal: stdout not a tty.
+- None.
 
 ## Exit Code
 
-- `1`
+- `0`
 
 ```go
 import (
@@ -22,18 +23,22 @@ import (
 
 func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err error) {
 	_ = d
-	_ = req
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp.ExitCode != 1 {
-		t.Fatalf("exit=%d want 1 stderr=%q", resp.ExitCode, resp.Stderr)
+	if resp.ExitCode != 0 {
+		t.Fatalf("exit=%d want 0 stderr=%q", resp.ExitCode, resp.Stderr)
 	}
-	if !strings.Contains(resp.Stderr, "error: --fzf requires a terminal (stdout is not a tty)") {
-		t.Fatalf("stderr:\n%s", resp.Stderr)
+	if strings.Contains(resp.Stderr, "stdout is not a tty") {
+		t.Fatalf("stdout TTY must not be required:\n%s", resp.Stderr)
 	}
-	if len(resp.FzfLines) != 0 {
-		t.Fatalf("RunFZF must not run; lines=%v", resp.FzfLines)
+	abs := skillMD(req.SkillDir)
+	wantOut := abs + "\n"
+	if resp.Stdout != wantOut {
+		t.Fatalf("stdout=%q want %q", resp.Stdout, wantOut)
+	}
+	if len(resp.FzfLines) == 0 {
+		t.Fatal("RunFZF must run when stdout is not a tty")
 	}
 }
 ```

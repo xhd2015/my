@@ -2,7 +2,7 @@
 
 - Exit code 0.
 - Usage text present (mentions skills or list/add-dir).
-- Usage mentions `--expand-env`.
+- Usage mentions `--expand-env`, `--fzf`, and `--bash-integration`.
 
 ## Side Effects
 
@@ -42,6 +42,9 @@ func Assert(t *testing.T, d *session.Doctest, req *Request, resp *Response, err 
 	}
 	if !strings.Contains(out, "--fzf") {
 		t.Fatalf("usage missing --fzf:\n%s", resp.Stdout)
+	}
+	if !strings.Contains(out, "--bash-integration") {
+		t.Fatalf("usage missing --bash-integration:\n%s", resp.Stdout)
 	}
 }
 

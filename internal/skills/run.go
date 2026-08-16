@@ -11,8 +11,10 @@ import (
 // Options configures an in-process skills.Run invocation.
 // When ConfigDir is set, it is used exclusively (no env/chdir for isolation).
 // DisplayEnv: nil → ShortEnv(os.Environ); non-nil (including empty) → ShortEnvFrom.
+// HomeDir: empty → os.UserHomeDir for bash rc resolve only (never Setenv/Chdir).
 type Options struct {
 	ConfigDir  string
+	HomeDir    string    // injectable $HOME for --fzf --bash-integration; empty uses UserHomeDir
 	Stdout     io.Writer // default os.Stdout if nil
 	Stderr     io.Writer // default os.Stderr if nil
 	DisplayEnv []string  // injectable KEY=value for path display; nil uses process environ
@@ -44,21 +46,22 @@ func Run(args []string, opts Options) int {
 
 	// Manual parse for mutual exclusion clarity.
 	var (
-		list      bool
-		listDirs  bool
-		addDir    string
-		addDirSet bool
-		removeDir string
-		removeSet bool
-		note      string
-		noteSet   bool
-		name      string
-		header    bool
-		pointTo   string
-		pointSet  bool
-		unpoint   bool
-		expandEnv bool
-		fzf       bool
+		list            bool
+		listDirs        bool
+		addDir          string
+		addDirSet       bool
+		removeDir       string
+		removeSet       bool
+		note            string
+		noteSet         bool
+		name            string
+		header          bool
+		pointTo         string
+		pointSet        bool
+		unpoint         bool
+		expandEnv       bool
+		fzf             bool
+		bashIntegration bool
 	)
 
 	i := 0
@@ -125,6 +128,9 @@ func Run(args []string, opts Options) int {
 		case a == "--fzf":
 			fzf = true
 			i++
+		case a == "--bash-integration":
+			bashIntegration = true
+			i++
 		case a == "--point-to":
 			pointSet = true
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
@@ -164,6 +170,11 @@ func Run(args []string, opts Options) int {
 	// --note only with --add-dir
 	if noteSet && !addDirSet {
 		fmt.Fprintln(stderr, "error: --note is only valid with --add-dir")
+		return 1
+	}
+
+	if bashIntegration && !fzf {
+		fmt.Fprintln(stderr, "error: --bash-integration is only valid with --fzf")
 		return 1
 	}
 
@@ -211,6 +222,11 @@ func Run(args []string, opts Options) int {
 		}
 	}
 
+	if bashIntegration && expandEnv {
+		fmt.Fprintln(stderr, "error: --expand-env cannot be combined with --bash-integration")
+		return 1
+	}
+
 	// name-level exclusivity
 	if pointSet && unpoint {
 		fmt.Fprintln(stderr, "error: --point-to and --unpoint are mutually exclusive")
@@ -240,6 +256,8 @@ func Run(args []string, opts Options) int {
 	disp := newPathDisplay(expandEnv, opts.DisplayEnv)
 
 	switch {
+	case fzf && bashIntegration:
+		return runBashIntegration(stdout, stderr, opts)
 	case fzf:
 		return runListFZF(stdout, stderr, f, disp, opts)
 	case list:
