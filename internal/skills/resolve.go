@@ -1,11 +1,10 @@
 package skills
 
 import (
-	"bufio"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
+
+	"github.com/xhd2015/my/libskills"
 )
 
 // discoveredSkill is one skill found under a registered root.
@@ -16,131 +15,28 @@ type discoveredSkill struct {
 	SkillMD string // absolute path to SKILL.md
 }
 
-// discoverUnderRoot lists immediate children that contain SKILL.md.
-func discoverUnderRoot(root string) ([]discoveredSkill, error) {
-	entries, err := os.ReadDir(root)
-	if err != nil {
-		return nil, err
-	}
-	var out []discoveredSkill
-	for _, e := range entries {
-		if !e.IsDir() {
-			// also follow? no — only immediate child dirs
-			continue
-		}
-		// skip non-directory types that might be symlinks to dirs: IsDir handles that
-		dirPath := filepath.Join(root, e.Name())
-		skillMD := filepath.Join(dirPath, "SKILL.md")
-		info, err := os.Stat(skillMD)
-		if err != nil || info.IsDir() {
-			continue
-		}
-		fmName, _ := readFrontmatterName(skillMD)
-		out = append(out, discoveredSkill{
-			Name:    e.Name(),
-			Path:    dirPath,
-			FMName:  fmName,
-			SkillMD: skillMD,
-		})
-	}
-	return out, nil
-}
-
 // discoverAll scans all skill roots; missing roots yield a warning path list.
 func discoverAll(f *File, stderr interface{ Write([]byte) (int, error) }) (skills []discoveredSkill, missing []string) {
-	for _, d := range f.SkillDirs {
-		info, err := os.Stat(d.Path)
-		if err != nil || !info.IsDir() {
-			missing = append(missing, d.Path)
-			continue
+	_ = stderr
+	found, missing := libskills.DiscoverRoots(f)
+	skills = make([]discoveredSkill, len(found))
+	for i, s := range found {
+		skills[i] = discoveredSkill{
+			Name:    s.Name,
+			Path:    s.Dir,
+			FMName:  s.FMName,
+			SkillMD: s.Path,
 		}
-		found, err := discoverUnderRoot(d.Path)
-		if err != nil {
-			missing = append(missing, d.Path)
-			continue
-		}
-		skills = append(skills, found...)
 	}
 	return skills, missing
 }
 
-// readFrontmatterName extracts the YAML frontmatter `name:` value if present.
-func readFrontmatterName(skillMD string) (string, error) {
-	data, err := os.ReadFile(skillMD)
-	if err != nil {
-		return "", err
-	}
-	fm, ok := extractFrontmatter(string(data))
-	if !ok {
-		return "", nil
-	}
-	sc := bufio.NewScanner(strings.NewReader(fm))
-	for sc.Scan() {
-		line := strings.TrimSpace(sc.Text())
-		if strings.HasPrefix(line, "name:") {
-			v := strings.TrimSpace(strings.TrimPrefix(line, "name:"))
-			// strip optional quotes
-			v = strings.Trim(v, `"'`)
-			return v, nil
-		}
-	}
-	return "", nil
-}
-
-// extractFrontmatter returns content between first --- and closing ---.
 func extractFrontmatter(content string) (string, bool) {
-	// Normalize line endings for parsing
-	s := content
-	if !strings.HasPrefix(s, "---") {
-		// allow leading BOM/whitespace? keep strict for leading ---
-		s = strings.TrimLeft(s, "\uFEFF")
-		if !strings.HasPrefix(s, "---") {
-			return "", false
-		}
-	}
-	// after opening ---
-	rest := s
-	if strings.HasPrefix(rest, "---\n") {
-		rest = rest[4:]
-	} else if strings.HasPrefix(rest, "---\r\n") {
-		rest = rest[5:]
-	} else if rest == "---" {
-		return "", false
-	} else {
-		// "---" followed by something else on same line — not standard frontmatter
-		return "", false
-	}
-	// find closing ---
-	idx := strings.Index(rest, "\n---")
-	if idx < 0 {
-		return "", false
-	}
-	body := rest[:idx]
-	// ensure closing is a line of ---
-	after := rest[idx+1:] // starts with ---
-	if !strings.HasPrefix(after, "---") {
-		return "", false
-	}
-	// closing --- must be alone on the line (--- or ---\n)
-	endLine := after
-	if nl := strings.IndexByte(endLine, '\n'); nl >= 0 {
-		endLine = endLine[:nl]
-	}
-	endLine = strings.TrimRight(endLine, "\r")
-	if endLine != "---" {
-		return "", false
-	}
-	return body, true
+	return libskills.ExtractFrontmatter(content)
 }
 
-// skillMDValid reports whether path is a skill directory with readable SKILL.md.
 func skillMDValid(skillDir string) (skillMD string, ok bool) {
-	skillMD = filepath.Join(skillDir, "SKILL.md")
-	info, err := os.Stat(skillMD)
-	if err != nil || info.IsDir() {
-		return skillMD, false
-	}
-	return skillMD, true
+	return libskills.SkillMDValid(skillDir)
 }
 
 // resolveName resolves a skill name per locked order:
