@@ -26,9 +26,24 @@ my <command> [options]
 Commands:
   openclaw    OpenClaw data-dir registry and gateway launcher
   opencode    OpenCode auth import and utilities
+  skills      Skill directory registry
+  templates   Prompt template registry for quick copy-paste
 ```
 
 Run `my <command> --help` for command-specific help.
+
+### `my templates`
+
+Register directories of flat `.md` prompt stubs (optional YAML frontmatter + body).
+The macOS ⌘⇧; Insert picker copies the **body** for templates (skills still copy the SKILL.md path).
+
+```text
+my templates --add-dir ~/…/ai/templates --note "prompt stubs"
+my templates --list
+my templates brainstorm-sink
+```
+
+Config: `$MY_CONFIG_DIR/templates.json` (default `~/.config/my/templates.json`).
 
 ### `my openclaw`
 

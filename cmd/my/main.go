@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/xhd2015/my/internal/files"
 	"github.com/xhd2015/my/internal/openclaw"
 	"github.com/xhd2015/my/internal/opencode"
 	"github.com/xhd2015/my/internal/skills"
+	"github.com/xhd2015/my/internal/templates"
 )
 
 func main() {
@@ -23,6 +25,10 @@ func main() {
 		os.Exit(opencode.Run(args[1:]))
 	case "skills":
 		os.Exit(skills.Run(args[1:], skills.Options{}))
+	case "templates":
+		os.Exit(templates.Run(args[1:], templates.Options{}))
+	case "files":
+		os.Exit(files.Run(args[1:], files.Options{}))
 	default:
 		fmt.Fprintf(os.Stderr, "unknown command: %s\n", args[0])
 		os.Exit(1)

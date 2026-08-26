@@ -15,6 +15,8 @@ Commands:
   openclaw    OpenClaw data-dir registry and Podman launcher
   opencode    OpenCode auth import and utilities
   skills      Skill directory registry, show, and point associations
+  templates   Prompt template registry for quick copy-paste
+  files       Path bookmarks for the insert picker (file or dir)
 
 Run 'my <command> --help' for command-specific help.
 `
