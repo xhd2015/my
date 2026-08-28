@@ -1,6 +1,6 @@
 package templates
 
-import "github.com/xhd2015/my/libtemplates"
+import libtemplates "github.com/xhd2015/my/lib/templates"
 
 // File is the on-disk templates.json registry.
 type File = libtemplates.File

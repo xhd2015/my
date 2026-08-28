@@ -1,5 +1,5 @@
-// Package libtemplates lists and records use of prompt templates registered by `my templates`.
-package libtemplates
+// Package templates lists and records use of prompt templates registered by `my templates`.
+package templates
 
 import (
 	"sync"

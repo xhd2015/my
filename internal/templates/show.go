@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/xhd2015/my/libtemplates"
+	libtemplates "github.com/xhd2015/my/lib/templates"
 )
 
 func runShow(stdout, stderr io.Writer, f *File, name string, disp pathDisplay) int {

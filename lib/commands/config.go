@@ -1,4 +1,4 @@
-package libtemplates
+package commands
 
 import (
 	"encoding/json"
@@ -6,10 +6,7 @@ import (
 	"path/filepath"
 )
 
-const (
-	templatesJSONName = "templates.json"
-	usageJSONName     = "templates-usage.json"
-)
+const commandsJSONName = "commands.json"
 
 // DefaultConfigDir is $MY_CONFIG_DIR, else ~/.config/my.
 func DefaultConfigDir() (string, error) {
@@ -30,17 +27,13 @@ func (s *Store) configDir() (string, error) {
 	return DefaultConfigDir()
 }
 
-func templatesJSONPath(configDir string) string {
-	return filepath.Join(configDir, templatesJSONName)
+func commandsJSONPath(configDir string) string {
+	return filepath.Join(configDir, commandsJSONName)
 }
 
-func usageJSONPath(configDir string) string {
-	return filepath.Join(configDir, usageJSONName)
-}
-
-// LoadFile reads templates.json. Missing or empty file is an empty registry.
+// LoadFile reads commands.json. Missing or empty file is an empty registry.
 func LoadFile(configDir string) (*File, error) {
-	data, err := os.ReadFile(templatesJSONPath(configDir))
+	data, err := os.ReadFile(commandsJSONPath(configDir))
 	if err != nil {
 		if os.IsNotExist(err) {
 			return emptyFile(), nil
@@ -54,19 +47,19 @@ func LoadFile(configDir string) (*File, error) {
 	if err := json.Unmarshal(data, &f); err != nil {
 		return nil, err
 	}
-	if f.TemplateDirs == nil {
-		f.TemplateDirs = []TemplateDirEntry{}
+	if f.Commands == nil {
+		f.Commands = []CommandEntry{}
 	}
 	return &f, nil
 }
 
-// SaveFile writes templates.json.
+// SaveFile writes commands.json.
 func SaveFile(configDir string, f *File) error {
 	if f == nil {
 		f = emptyFile()
 	}
-	if f.TemplateDirs == nil {
-		f.TemplateDirs = []TemplateDirEntry{}
+	if f.Commands == nil {
+		f.Commands = []CommandEntry{}
 	}
 	data, err := json.MarshalIndent(f, "", "  ")
 	if err != nil {
@@ -76,5 +69,5 @@ func SaveFile(configDir string, f *File) error {
 	if err := os.MkdirAll(configDir, 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(templatesJSONPath(configDir), data, 0o644)
+	return os.WriteFile(commandsJSONPath(configDir), data, 0o644)
 }

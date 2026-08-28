@@ -4,7 +4,7 @@ import (
 	"strings"
 
 	"github.com/xhd2015/dot-pkgs/go-pkgs/pathfmt"
-	"github.com/xhd2015/my/libfiles"
+	libfiles "github.com/xhd2015/my/lib/files"
 )
 
 // pathDisplay formats human-facing paths for CLI stdout/stderr.

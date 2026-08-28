@@ -1,6 +1,6 @@
 package skills
 
-import "github.com/xhd2015/my/libskills"
+import libskills "github.com/xhd2015/my/lib/skills"
 
 // File is the on-disk skills.json registry.
 type File = libskills.File

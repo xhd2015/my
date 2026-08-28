@@ -8,7 +8,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/xhd2015/my/libfiles"
+	libfiles "github.com/xhd2015/my/lib/files"
 )
 
 func fileIsTerminal(f *os.File) bool {

@@ -1,4 +1,4 @@
-package libskills
+package skills
 
 import (
 	"fmt"

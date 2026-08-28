@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/xhd2015/my/libskills"
+	libskills "github.com/xhd2015/my/lib/skills"
 )
 
 // discoveredSkill is one skill found under a registered root.

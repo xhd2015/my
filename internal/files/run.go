@@ -7,7 +7,7 @@ import (
 	"os"
 
 	lessflags "github.com/xhd2015/less-flags"
-	"github.com/xhd2015/my/libfiles"
+	libfiles "github.com/xhd2015/my/lib/files"
 )
 
 // Options configures an in-process files.Run invocation.

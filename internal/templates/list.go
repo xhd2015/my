@@ -6,7 +6,7 @@ import (
 	"sort"
 	"text/tabwriter"
 
-	"github.com/xhd2015/my/libtemplates"
+	libtemplates "github.com/xhd2015/my/lib/templates"
 )
 
 func runList(stdout, stderr io.Writer, f *File, disp pathDisplay) int {

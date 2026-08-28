@@ -1,5 +1,5 @@
-// Package libskills lists and records use of skills registered by `my skills`.
-package libskills
+// Package skills lists and records use of skills registered by `my skills`.
+package skills
 
 import (
 	"sync"

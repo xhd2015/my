@@ -28,9 +28,22 @@ Commands:
   opencode    OpenCode auth import and utilities
   skills      Skill directory registry
   templates   Prompt template registry for quick copy-paste
+  files       Path bookmarks for the insert picker
+  commands    Shell command bookmarks for the insert picker
 ```
 
 Run `my <command> --help` for command-specific help.
+
+### `my commands`
+
+Register shell command strings for the macOS ⌘⇧; Insert picker (copies the command on select).
+
+```text
+my commands --add 'kool iterm2 tab-set run services' --note "tab-set run services"
+my commands --list
+```
+
+Config: `$MY_CONFIG_DIR/commands.json` (default `~/.config/my/commands.json`).
 
 ### `my templates`
 

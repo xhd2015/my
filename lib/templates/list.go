@@ -1,4 +1,4 @@
-package libtemplates
+package templates
 
 import (
 	"fmt"

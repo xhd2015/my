@@ -1,4 +1,4 @@
-package libfiles
+package files
 
 import (
 	"fmt"
