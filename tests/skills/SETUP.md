@@ -1,10 +1,10 @@
 # Scenario
 
-**Feature**: `my skills` manages skill roots, discovery, resolve/show, and config-only points.
+**Feature**: `my skills` manages skill roots, discovery, resolve/show, config-only points, and agent `link`s.
 
 ```
 # isolated ConfigDir + optional fake HomeDir; never process env / real $HOME
-Caller -> skills.Run(args, Options{ConfigDir, HomeDir, Stdout, Stderr, DisplayEnv, LookPath}) -> skills.json / bash rc + stdout/stderr
+Caller -> skills.Run(args, Options{ConfigDir, HomeDir, Stdout, Stderr, DisplayEnv, LookPath}) -> skills.json / ~/.agents/skills link / bash rc + stdout/stderr
 ```
 
 ## Preconditions

@@ -6,8 +6,9 @@ import (
 )
 
 const helpText = `Usage: my skills [options] [<name>]
+       my skills link <SKILL.md|DIR> [--dry-run]
 
-Manage skill directories and config-only name associations (points).
+Manage skill directories, config-only name associations (points), and agent skill links.
 
 With no options and no <name>, lists discovered skills and points (same as --list).
 
@@ -20,6 +21,10 @@ Root flags (mutually exclusive with each other and with <name>):
       --note <text>          Optional note for --add-dir
   --remove-dir <DIR>         Unregister a skill root directory
 
+Link (filesystem; exclusive with root flags and skill ops):
+  link <SKILL.md|DIR>        Symlink into ~/.agents/skills/<name>/SKILL.md
+      --dry-run              Show what would change; do not write
+
 Skill operations:
   <name>                     Show skill SKILL.md (path + body)
   <name> --header            Show path + YAML frontmatter only
@@ -28,11 +33,14 @@ Skill operations:
 
 Display:
   --expand-env               Show ~/… paths instead of $VAR prefixes
+  --color                    Force ANSI color on (even when stdout is not a TTY)
+  --no-color                 Force ANSI color off
 
 Options:
   -h, --help                 Show this help
 
 Config: $MY_CONFIG_DIR/skills.json (default ~/.config/my/skills.json)
+Agent links: ~/.agents/skills/<name>/SKILL.md
 `
 
 func printHelp(w io.Writer) {

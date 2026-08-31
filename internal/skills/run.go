@@ -62,6 +62,11 @@ func Run(args []string, opts Options) int {
 		expandEnv       bool
 		fzf             bool
 		bashIntegration bool
+		link            bool
+		linkPath        string
+		dryRun          bool
+		colorFlag       bool
+		noColorFlag     bool
 	)
 
 	i := 0
@@ -131,6 +136,15 @@ func Run(args []string, opts Options) int {
 		case a == "--bash-integration":
 			bashIntegration = true
 			i++
+		case a == "--dry-run":
+			dryRun = true
+			i++
+		case a == "--color":
+			colorFlag = true
+			i++
+		case a == "--no-color":
+			noColorFlag = true
+			i++
 		case a == "--point-to":
 			pointSet = true
 			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "-") {
@@ -157,7 +171,17 @@ func Run(args []string, opts Options) int {
 			fmt.Fprintf(stderr, "error: unknown flag: %s\n", a)
 			return 1
 		default:
-			// positional skill name
+			// positional: "link" subcommand, link path, or skill name
+			if a == "link" && !link && name == "" && linkPath == "" {
+				link = true
+				i++
+				continue
+			}
+			if link && linkPath == "" {
+				linkPath = a
+				i++
+				continue
+			}
 			if name != "" {
 				fmt.Fprintf(stderr, "error: unexpected argument: %s\n", a)
 				return 1
@@ -176,6 +200,45 @@ func Run(args []string, opts Options) int {
 	if bashIntegration && !fzf {
 		fmt.Fprintln(stderr, "error: --bash-integration is only valid with --fzf")
 		return 1
+	}
+
+	if colorFlag && noColorFlag {
+		fmt.Fprintln(stderr, "error: --color and --no-color cannot be specified together")
+		return 1
+	}
+	colorMode := ColorAuto
+	if colorFlag {
+		colorMode = ColorAlways
+	}
+	if noColorFlag {
+		colorMode = ColorNever
+	}
+	style := newColorStyle(ResolveColor(colorMode, resolveStdoutTTY(opts, stdout), os.Getenv("NO_COLOR")))
+
+	if dryRun && !link {
+		fmt.Fprintln(stderr, "error: --dry-run is only valid with link")
+		return 1
+	}
+
+	if link {
+		if linkPath == "" {
+			fmt.Fprintln(stderr, "error: link requires a path argument")
+			return 1
+		}
+		if list || listDirs || addDirSet || removeSet {
+			fmt.Fprintln(stderr, "error: link cannot be combined with --list, --list-dirs, --add-dir, or --remove-dir")
+			return 1
+		}
+		if name != "" || header || pointSet || unpoint || fzf {
+			fmt.Fprintln(stderr, "error: link cannot be combined with a skill name, --header, --point-to, --unpoint, or --fzf")
+			return 1
+		}
+		if expandEnv {
+			fmt.Fprintln(stderr, "error: --expand-env cannot be combined with link")
+			return 1
+		}
+		disp := newPathDisplay(false, opts.DisplayEnv)
+		return runLink(stdout, stderr, opts, linkPath, dryRun, style, disp)
 	}
 
 	// Root flags exclusive with each other and with skill name

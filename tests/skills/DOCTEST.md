@@ -1,6 +1,7 @@
 # `my skills` — Doc-Style Test Tree
 
-L2 in-process tests for skill directory registry, resolve/show/point, and
+L2 in-process tests for skill directory registry, resolve/show/point,
+agent `link` symlinks under `$HomeDir/.agents/skills`, and
 `--fzf --bash-integration` rc upsert. Harness calls
 `github.com/xhd2015/my/internal/skills.Run` with injectable `ConfigDir`,
 `HomeDir`, writers, and `DisplayEnv`. No process env mutation, no binary
@@ -28,7 +29,7 @@ build, no cwd changes, no real `$HOME` / fzf / bash.
 - **DisplayEnv** — injectable `Options.DisplayEnv []string` (`KEY=value`):
   - `nil` → production `ShortEnv` (`os.Environ`)
   - non-nil (including empty) → `ShortEnvFrom(path, DisplayEnv)`
-- **HomeDir** — injectable `$HOME` for bash rc resolve (`Options.HomeDir`; empty → `os.UserHomeDir`). Tests pass `t.TempDir()`, never the real home. Prefer `$HomeDir/.bash_profile` when that path is a file; else `$HomeDir/.bashrc` if that path is a file.
+- **HomeDir** — injectable `$HOME` for bash rc resolve and agent link root (`Options.HomeDir`; empty → `os.UserHomeDir`). Tests pass `t.TempDir()`, never the real home. Prefer `$HomeDir/.bash_profile` when that path is a file; else `$HomeDir/.bashrc` if that path is a file. Link installs under `$HomeDir/.agents/skills/<name>/SKILL.md`.
 - **Marked block** — `# >>> my skills fzf >>>` … `# <<< my skills fzf <<<` in the chosen rc. Body enables xterm modifyOtherKeys (`[>4;1m`) and binds Ctrl+; CSI sequences (`\e[27;5;59~`, `\e[59;5u`) to `my skills --fzf`; it does **not** bind `\C-;` (readline maps that to ESC). Inserts the selected raw absolute path at `READLINE_POINT`.
 
 **Behaviors**
@@ -36,11 +37,12 @@ build, no cwd changes, no real `$HOME` / fzf / bash.
 - **add-dir / remove-dir / list-dirs** — manage registered skill roots; human messages embed display paths; stored paths stay absolute. `--list-dirs` PATH stays the **root directory** (not SKILL.md).
 - **list** — scan roots + points; print one display path per unique skill file (`dir/SKILL.md`; points: join pointed dir + SKILL.md). No NAME/SOURCE header. Dedup same absolute path. Footer `N skills`. Warn on missing roots with display path. Bare `my skills` (no args) = `--list`.
 - **show `<name>`** — resolve; print `SKILL.md` **display** path + body (or `--header` frontmatter only). First line is always the skill file display path.
-- **`--expand-env`** — global display flag: force `TildeHome` for all display paths. Valid with `--list`, `--list-dirs`, `<name>`, `--header`, `--fzf`. Invalid with `--bash-integration`.
+- **`--expand-env`** — global display flag: force `TildeHome` for all display paths. Valid with `--list`, `--list-dirs`, `<name>`, `--header`, `--fzf`. Invalid with `--bash-integration` and `link`.
 - **`--fzf`** — list + interactive picker. Requires process **stdin** TTY and `fzf` on PATH. **Stdout TTY is not required.** Feeds shortened paths (no `N skills` footer). Prints the selected **absolute** path. Allowed with `--list` and `--expand-env`. Cancel → exit 130, empty stdout.
 - **`--bash-integration`** — only valid with `--fzf`. Does not launch the picker, does not require a TTY, does not read `skills.json`. `LookPath("fzf")` or the same missing error as `--fzf` (rc unchanged). Resolve rc under HomeDir or `error: no bash rc file found (expected ~/.bash_profile or ~/.bashrc)` (create nothing). Upsert Marked block: none → append after ensuring a trailing newline (`installed bash integration in <abs>` + `hint: source <abs>  # or open a new shell`); both markers + byte-identical region → no write (`bash integration already installed: <abs>`, no hint); both + different body → replace that span (`updated bash integration in <abs>` + same hint); only one marker → no write (`error: broken my skills fzf markers in <abs>`, exit 1). Without `--fzf`: `error: --bash-integration is only valid with --fzf`. Same `--fzf` mutex vs `--list-dirs` / `--add-dir` / `--remove-dir` / skill name / `--header` / `--point-to` / `--unpoint`.
 - **point-to / unpoint** — config association only; messages use display paths for dirs.
-- **help** — `-h` / `--help` usage (includes `--expand-env`, `--fzf`, `--bash-integration`); root action flags mutually exclusive with each other and with skill name.
+- **link** — filesystem symlink into `$HomeDir/.agents/skills/<name>/SKILL.md` (name = skill dir basename). Accepts `SKILL.md` or skill dir. Creates parent dir if needed. Already-correct symlink → stdout `already linked:` (exit 0). Wrong dest (regular file / other symlink) → hard `error:` (no clobber). `--dry-run` probes then prints `[dry-run] would mkdir` / `would ln -s` / `skip: already linked` (no mutate). `--color` / `--no-color` (global); conflict errors. `--expand-env` rejected with `link`. Does not touch `skills.json`.
+- **help** — `-h` / `--help` usage (includes `--expand-env`, `--fzf`, `--bash-integration`, `link`, `--dry-run`, `--color`, `--no-color`); root action flags mutually exclusive with each other and with skill name.
 
 ## How to Run
 
@@ -61,8 +63,8 @@ required), help `--bash-integration` needles, and the new mutex leaf. Layer: **L
 ```
 operation (most-significant split)
 ├── help/
-│   ├── long-flag                    (+ --expand-env, --fzf, --bash-integration in usage)
-│   └── short-flag                   (+ --expand-env, --fzf, --bash-integration in usage)
+│   ├── long-flag                    (+ link, --dry-run, --color, --no-color in usage)
+│   └── short-flag                   (+ link, --dry-run, --color, --no-color in usage)
 ├── list-dirs/
 │   ├── empty
 │   └── populated                    (PATH = root dir display)
@@ -127,6 +129,25 @@ operation (most-significant split)
 ├── unpoint/
 │   ├── exists
 │   └── missing
+├── link/
+│   ├── success/
+│   │   ├── create-dir-and-link      (SKILL.md file arg; mkdir + symlink)
+│   │   └── skill-dir-arg
+│   ├── already-linked/
+│   │   └── same-target              (stdout already linked:; FS unchanged)
+│   ├── dry-run/
+│   │   ├── would-create             ([dry-run] would mkdir / would ln -s)
+│   │   └── skip-already             ([dry-run] skip: already linked)
+│   ├── errors/
+│   │   ├── path-missing
+│   │   ├── missing-skill-md
+│   │   ├── dest-regular-file
+│   │   ├── dest-other-symlink
+│   │   ├── missing-path-arg
+│   │   └── color-conflict
+│   └── color/
+│       ├── force-on                 (--color → green ANSI)
+│       └── force-off                (--no-color → no ESC)
 ├── bash-integration/
 │   ├── without-fzf-flag
 │   ├── expand-env-rejected
@@ -146,7 +167,10 @@ operation (most-significant split)
     ├── point-to-and-unpoint
     ├── fzf-with-name
     ├── fzf-with-list-dirs
-    └── fzf-bash-integration-with-list-dirs
+    ├── fzf-bash-integration-with-list-dirs
+    ├── link-with-list
+    ├── link-with-expand-env
+    └── dry-run-without-link
 ```
 
 ## Test Leaf Index
@@ -214,6 +238,22 @@ operation (most-significant split)
 | mutex fzf+name | `mutual-exclusion/fzf-with-name` |
 | mutex fzf+list-dirs | `mutual-exclusion/fzf-with-list-dirs` |
 | mutex fzf+bash-integration+list-dirs | `mutual-exclusion/fzf-bash-integration-with-list-dirs` |
+| mutex link+list | `mutual-exclusion/link-with-list` |
+| mutex link+expand-env | `mutual-exclusion/link-with-expand-env` |
+| mutex dry-run without link | `mutual-exclusion/dry-run-without-link` |
+| link create dir and link | `link/success/create-dir-and-link` |
+| link skill dir arg | `link/success/skill-dir-arg` |
+| link already same target | `link/already-linked/same-target` |
+| link dry-run would create | `link/dry-run/would-create` |
+| link dry-run skip already | `link/dry-run/skip-already` |
+| link path missing | `link/errors/path-missing` |
+| link missing SKILL.md | `link/errors/missing-skill-md` |
+| link dest regular file | `link/errors/dest-regular-file` |
+| link dest other symlink | `link/errors/dest-other-symlink` |
+| link missing path arg | `link/errors/missing-path-arg` |
+| link color conflict | `link/errors/color-conflict` |
+| link color force on | `link/color/force-on` |
+| link color force off | `link/color/force-off` |
 | bash-integration without --fzf | `bash-integration/without-fzf-flag` |
 | bash-integration + --expand-env | `bash-integration/expand-env-rejected` |
 | bash-integration fzf missing | `bash-integration/fzf-missing` |
@@ -254,7 +294,7 @@ type Request struct {
 	// HomeDir is passed to skills.Options.HomeDir.
 	// Empty → product uses os.UserHomeDir. Compile-RED until Options.HomeDir exists
 	// (same seam as DisplayEnv when that field was added).
-	// Bash-integration leaves set a t.TempDir(); never the real home.
+	// Bash-integration and link leaves set a t.TempDir(); never the real home.
 	HomeDir string
 
 	// RcPath is the absolute bash rc file this leaf inspects.
