@@ -30,13 +30,16 @@ __my_skills_fzf_widget() {
 }
 # Ctrl+; is not a C0 control. Enable modifyOtherKeys so the terminal
 # sends a distinct sequence; bind xterm + CSI-u forms.
-if [[ -t 2 && ${TERM:-dumb} != dumb ]]; then
-  printf '\033[>4;1m' >&2
+# bind requires readline (interactive shells only); bash -lc would warn.
+if [[ $- == *i* ]]; then
+  if [[ -t 2 && ${TERM:-dumb} != dumb ]]; then
+    printf '\033[>4;1m' >&2
+  fi
+  bind -m emacs-standard -x '"\e[27;5;59~": __my_skills_fzf_widget'
+  bind -m emacs-standard -x '"\e[59;5u": __my_skills_fzf_widget'
+  bind -m vi-insert -x '"\e[27;5;59~": __my_skills_fzf_widget'
+  bind -m vi-insert -x '"\e[59;5u": __my_skills_fzf_widget'
 fi
-bind -m emacs-standard -x '"\e[27;5;59~": __my_skills_fzf_widget'
-bind -m emacs-standard -x '"\e[59;5u": __my_skills_fzf_widget'
-bind -m vi-insert -x '"\e[27;5;59~": __my_skills_fzf_widget'
-bind -m vi-insert -x '"\e[59;5u": __my_skills_fzf_widget'
 # <<< my skills fzf <<<
 `
 

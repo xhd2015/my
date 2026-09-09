@@ -2,7 +2,7 @@
 
 - Exit 0.
 - Stdout: `installed bash integration in <abs>` plus source hint.
-- `.bash_profile` keeps `export FOO=1`, then a newline, then one marked block (`bind`, CSI Ctrl+; sequences, `my skills --fzf`, `READLINE_POINT`).
+- `.bash_profile` keeps `export FOO=1`, then a newline, then one marked block (`$-` / `*i*` guard, `bind`, CSI Ctrl+; sequences, `my skills --fzf`, `READLINE_POINT`).
 - `.bashrc` bytes unchanged (`export BAR=2\n`).
 - RunFZF not invoked.
 

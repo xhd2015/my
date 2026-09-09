@@ -83,6 +83,8 @@ func assertSnippet(t *testing.T, body string) {
 	for _, needle := range []string{
 		bashFzfStart,
 		bashFzfEnd,
+		"$-",
+		"*i*",
 		"bind",
 		`\e[27;5;59~`,
 		`\e[59;5u`,

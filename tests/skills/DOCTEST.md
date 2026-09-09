@@ -30,7 +30,7 @@ build, no cwd changes, no real `$HOME` / fzf / bash.
   - `nil` → production `ShortEnv` (`os.Environ`)
   - non-nil (including empty) → `ShortEnvFrom(path, DisplayEnv)`
 - **HomeDir** — injectable `$HOME` for bash rc resolve and agent link root (`Options.HomeDir`; empty → `os.UserHomeDir`). Tests pass `t.TempDir()`, never the real home. Prefer `$HomeDir/.bash_profile` when that path is a file; else `$HomeDir/.bashrc` if that path is a file. Link installs under `$HomeDir/.agents/skills/<name>/SKILL.md`.
-- **Marked block** — `# >>> my skills fzf >>>` … `# <<< my skills fzf <<<` in the chosen rc. Body enables xterm modifyOtherKeys (`[>4;1m`) and binds Ctrl+; CSI sequences (`\e[27;5;59~`, `\e[59;5u`) to `my skills --fzf`; it does **not** bind `\C-;` (readline maps that to ESC). Inserts the selected raw absolute path at `READLINE_POINT`.
+- **Marked block** — `# >>> my skills fzf >>>` … `# <<< my skills fzf <<<` in the chosen rc. Body defines the widget always; under `[[ $- == *i* ]]` it enables xterm modifyOtherKeys (`[>4;1m`) and binds Ctrl+; CSI sequences (`\e[27;5;59~`, `\e[59;5u`) to `my skills --fzf` (skips `bind` in non-interactive shells such as `bash -lc`). It does **not** bind `\C-;` (readline maps that to ESC). Inserts the selected raw absolute path at `READLINE_POINT`.
 
 **Behaviors**
 
